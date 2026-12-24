@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Someone who asked to be told when the programme opens. Unsubscribing deletes the row.
+model Lead {
+  id               String   @id @default(cuid())
+  email            String   @unique
+  consentText      String
+  consentAt        DateTime @default(now())
+  unsubscribeToken String   @unique
+  utmSource        String?
+  utmCampaign      String?
+  utmContent       String?
+  scoreLow         Int?
+  scoreHigh        Int?
+}
+
+/// Anonymous totals for everyone: no identifier, no UTM.
+model DailyCount {
+  day   DateTime @db.Date
+  event String
+  count Int      @default(0)
+
+  @@id([day, event])
+}
+
+/// Per-ad detail, written only after the visitor accepts cookies.
+model ConsentedEvent {
+  id          String   @id @default(cuid())
+  visitorId   String
+  event       String
+  utmSource   String?
+  utmCampaign String?
+  utmContent  String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
