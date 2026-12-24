@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { legal } from "@/config/legal";
 import { Footer } from "@/components/Footer";
 import { frenchDate, addDays } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -21,7 +22,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
         <h1 className="!text-3xl">Se rétracter</h1>
         {etat === "fait" && <p role="status" className="rounded-lg bg-tint p-4">Ta rétractation est enregistrée. Un email te la confirme, et ton paiement est remboursé sur le même moyen de paiement.</p>}
         <p>Tu as {WITHDRAWAL_DAYS} jours après ton achat pour changer d&apos;avis, sans donner de raison. Tu es remboursé en totalité et ton accès est fermé.</p>
-        {!viewer ? <p><a className="btn" href="/connexion">Me connecter pour me rétracter</a><small className="mt-3 block">Tu peux aussi écrire à [À COMPLÉTER : email].</small></p>
+        {!viewer ? <p><a className="btn" href="/connexion">Me connecter pour me rétracter</a><small className="mt-3 block">Tu peux aussi écrire à {legal.email}.</small></p>
           : open.length === 0 ? <p>Aucun achat ne peut être annulé ici.</p>
           : open.map((p) => (
             <details key={p.id} className="!border-0"><summary className="btn quiet after:!content-none">Renoncer au contrat ici</summary>

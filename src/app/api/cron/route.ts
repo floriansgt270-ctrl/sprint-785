@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
-import { addDays, parisDay } from "@/lib/dates";
+import { KEEP_MONTHS } from "@/config/legal";
+import { addDays, addMonths, parisDay } from "@/lib/dates";
 import { sendAccessEnding, sendReminder } from "@/lib/email";
 import { safeEqual } from "@/lib/signing";
 
@@ -19,6 +20,7 @@ export async function POST(request: Request) {
   const now = new Date();
   const today = parisDay(now);
   const day = today.toISOString().slice(0, 10);
+  const oldest = addMonths(now, -KEEP_MONTHS);
   const users = await db().user.findMany({
     where: { purchases: { some: { status: "paid", accessUntil: { gt: now } } } },
     include: {
@@ -40,6 +42,9 @@ export async function POST(request: Request) {
   }
   await Promise.all([
     db().consentedEvent.deleteMany({ where: { createdAt: { lt: addDays(now, -390) } } }),
+    db().lead.deleteMany({ where: { consentAt: { lt: oldest } } }),
+    // Purchases stay, without the person, for the accounts.
+    db().user.deleteMany({ where: { createdAt: { lt: oldest }, purchases: { every: { accessUntil: { lt: oldest } } } } }),
     db().loginToken.deleteMany({ where: { expiresAt: { lt: now } } }),
     db().authSession.deleteMany({ where: { expiresAt: { lt: now } } }),
   ]);

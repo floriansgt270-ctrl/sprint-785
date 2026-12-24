@@ -368,6 +368,29 @@ test("reminders: once a day, and one click stops them", async ({ request }) => {
   expect((await request.post("/api/reminders?token=x.y")).status()).toBe(400);
 });
 
+test("the legal pages are complete, and old addresses and accounts are deleted, not the sales", async ({ request }) => {
+  for (const path of ["mentions-legales", "confidentialite", "cgv", "cookies", "retractation"]) {
+    const html = await (await request.get(`/${path}`)).text();
+    expect(html).not.toContain("À COMPLÉTER");
+    if (path === "cgv") expect(html).toContain("Test GUARANTEE");
+  }
+  const old = "now() - interval '13 months'";
+  await sql(`insert into "Lead" (id, email, "consentText", "consentAt", "unsubscribeToken") values ('old', 'old@example.com', 'x', ${old}, 'old'), ('new', 'new@example.com', 'x', now(), 'new')`);
+  await sql(`insert into "User" (id, email, "createdAt") values ('old', 'old-buyer@example.com', ${old}), ('back', 'back@example.com', ${old})`);
+  await sql(`insert into "Purchase" (id, "userId", "stripeSessionId", amount, currency, "termsAcceptedAt", "accessUntil") values
+    ('old', 'old', 'cs_old', 1900, 'eur', ${old}, ${old}), ('b1', 'back', 'cs_b1', 1900, 'eur', ${old}, ${old}), ('b2', 'back', 'cs_b2', 1900, 'eur', now(), now() - interval '1 day')`);
+  try {
+    expect((await request.post("/api/cron", { headers: { Authorization: `Bearer ${CRON_SECRET}` } })).status()).toBe(200);
+    expect(await sql(`select id from "Lead" where id in ('old', 'new')`)).toEqual([{ id: "new" }]);
+    expect(await sql(`select id from "User" where id in ('old', 'back')`)).toEqual([{ id: "back" }]);
+    expect(await sql(`select "userId" from "Purchase" where id = 'old'`)).toEqual([{ userId: null }]);
+  } finally {
+    await sql(`delete from "Purchase" where id in ('old', 'b1', 'b2')`);
+    await sql(`delete from "User" where id in ('old', 'back')`);
+    await sql(`delete from "Lead" where id in ('old', 'new')`);
+  }
+});
+
 test("the end of the access closes the programme but not the account", async () => {
   await sql(`update "Purchase" set "accessUntil" = now() - interval '1 minute'`);
   await page.goto("/programme/seance/reading-1");

@@ -22,6 +22,7 @@ export default defineConfig({
       env: {
         SITE_URL: "http://localhost:3001", SALES_OPEN: "true", STRIPE_SECRET_KEY: "sk_test_fake", STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
         STRIPE_API_BASE: "http://localhost:4242", EMAIL_FILE: EMAILS, CRON_SECRET, ALERT_EMAIL: "owner@example.com",
+        ...Object.fromEntries(["NAME", "ADDRESS", "SIRET", "VAT", "EMAIL", "PHONE", "MEDIATOR", "GUARANTEE"].map((k) => [`LEGAL_${k}`, `Test ${k}`])),
       },
     },
   ],

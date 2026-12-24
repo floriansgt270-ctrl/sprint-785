@@ -1,22 +1,23 @@
 import type { ReactNode } from "react";
+import { KEEP_MONTHS, legal } from "@/config/legal";
 import { site } from "@/config/site";
 import { pageHref } from "@/lib/api";
 import { Footer } from "./Footer";
 
-// Drafts. A professional must review them before the site goes live.
+// Drafts: the hosts' details were read on their own sites on 2026-12-24. A professional must review them before the site goes live.
 export const legalPages: Record<"mentions-legales" | "confidentialite" | "cookies" | "cgv", { title: string; body: ReactNode }> = {
   "mentions-legales": {
     title: "Mentions légales",
     body: (
       <>
         <h2>Éditeur</h2>
-        <p>{site.name} est édité par [À COMPLÉTER : nom et prénom], entrepreneur individuel.</p>
-        <p>Adresse : [À COMPLÉTER]<br />SIRET : [À COMPLÉTER]<br />TVA : [À COMPLÉTER : numéro ou mention de franchise]<br />Email : [À COMPLÉTER]<br />Téléphone : [À COMPLÉTER]</p>
-        <p>Responsable de la publication : [À COMPLÉTER]</p>
+        <p>{site.name} est édité par {legal.name}, entrepreneur individuel.</p>
+        <p>Adresse : {legal.address}<br />SIRET : {legal.siret}<br />TVA : {legal.vat}<br />Email : {legal.email}<br />Téléphone : {legal.phone}</p>
+        <p>Responsable de la publication : {legal.name}</p>
         <h2>Hébergeur</h2>
-        <p>[À COMPLÉTER : nom, adresse et téléphone de l&apos;hébergeur]</p>
+        <p>Railway Corporation, 548 Market St PMB 68956, San Francisco, California 94104, États-Unis. Contact : privacy@railway.com. Site : railway.com</p>
         <h2>Médiateur de la consommation</h2>
-        <p>[À COMPLÉTER avant l&apos;ouverture des ventes]</p>
+        <p>{legal.mediator}</p>
         <h2>Marques</h2>
         <p>TOEIC® est une marque déposée d&apos;ETS. {site.name} est un outil indépendant, ni affilié à ETS ni approuvé par ETS.</p>
       </>
@@ -26,27 +27,27 @@ export const legalPages: Record<"mentions-legales" | "confidentialite" | "cookie
     title: "Confidentialité",
     body: (
       <>
-        <p>Responsable du traitement : [À COMPLÉTER : nom, adresse, email].</p>
+        <p>Responsable du traitement : {legal.name}, {legal.address}, {legal.email}.</p>
         <h2>Le mini-test</h2>
         <p>Tes réponses restent dans ton navigateur. Elles ne nous sont pas envoyées.</p>
         <h2>Si tu laisses ton email</h2>
         <p>On enregistre ton email, la date et le texte de ton accord, et ton estimation si tu as fini le test. Si tu as accepté les cookies, on ajoute la publicité qui t&apos;a amené ici.</p>
-        <p>But : te prévenir à l&apos;ouverture du programme. Base légale : ton consentement. Durée : jusqu&apos;à ta désinscription, et au plus [À COMPLÉTER] mois. La désinscription supprime ces données.</p>
+        <p>But : te prévenir à l&apos;ouverture du programme. Base légale : ton consentement. Durée : jusqu&apos;à ta désinscription, et au plus {KEEP_MONTHS} mois. La désinscription supprime ces données.</p>
         <h2>Si tu achètes le programme</h2>
         <p>On enregistre ton email, ton achat, tes points faibles du mini-test, ta date de test, tes réponses et tes résultats, pour te donner accès au programme et l&apos;adapter. Base légale : le contrat. Le paiement est traité par Stripe : on ne voit jamais ton numéro de carte.</p>
-        <p>Les rappels par email sont envoyés si tu les demandes. Ton compte est gardé jusqu&apos;à ce que tu le supprimes, et au plus [À COMPLÉTER] mois après la fin de ton accès. Les achats sont gardés le temps exigé par la loi pour la comptabilité.</p>
+        <p>Les rappels par email sont envoyés si tu les demandes. Ton compte est gardé jusqu&apos;à ce que tu le supprimes, et au plus {KEEP_MONTHS} mois après la fin de ton accès. Les achats sont gardés le temps exigé par la loi pour la comptabilité.</p>
         <h2>Les statistiques</h2>
         <p>On compte le nombre total de visites, de tests et de clics par jour, sans identifiant. Si tu acceptes les cookies, on enregistre aussi un identifiant aléatoire et la publicité d&apos;origine, pendant 13 mois au plus.</p>
         <h2>Qui reçoit ces données</h2>
         <ul>
-          <li>Hébergement du site et de la base : [À COMPLÉTER]</li>
-          <li>Envoi des emails : [À COMPLÉTER]</li>
+          <li>Hébergement du site et de la base : Railway Corporation (serveurs aux Pays-Bas)</li>
+          <li>Envoi des emails : Resend (Plus Five Five, Inc.)</li>
           <li>Paiement : Stripe</li>
           <li>Meta, seulement si tu acceptes les cookies</li>
         </ul>
-        <p>Transferts hors de l&apos;Union européenne et garanties : [À COMPLÉTER].</p>
+        <p>Railway et Resend sont des sociétés américaines : des données peuvent être traitées aux États-Unis. Leurs contrats prévoient pour cela le Data Privacy Framework ou les clauses contractuelles types de la Commission européenne. Stripe et Meta peuvent aussi traiter des données aux États-Unis, selon leurs politiques de confidentialité.</p>
         <h2>Tes droits</h2>
-        <p>Depuis ton compte, tu peux télécharger tes données et supprimer ton compte. Tu peux aussi demander l&apos;accès, la correction, l&apos;export ou la suppression de tes données, et retirer ton accord, en écrivant à [À COMPLÉTER : email]. Tu peux aussi saisir la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</p>
+        <p>Depuis ton compte, tu peux télécharger tes données et supprimer ton compte. Tu peux aussi demander l&apos;accès, la correction, l&apos;export ou la suppression de tes données, et retirer ton accord, en écrivant à {legal.email}. Tu peux aussi saisir la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</p>
       </>
     ),
   },
@@ -54,21 +55,22 @@ export const legalPages: Record<"mentions-legales" | "confidentialite" | "cookie
     title: "Conditions générales de vente",
     body: (
       <>
-        <p>Version du [À COMPLÉTER : date]. Vendeur : [À COMPLÉTER : nom, adresse, SIRET, email], entrepreneur individuel.</p>
+        <p>Version du 24 décembre 2026. Vendeur : {legal.name}, entrepreneur individuel, {legal.address}, SIRET {legal.siret}, {legal.email}.</p>
         <h2>Le programme</h2>
         <p>{site.name} est un programme en ligne de préparation au test TOEIC® Listening and Reading : 30 séances, 4 examens blancs, corrections en français. Il ne comprend pas l&apos;inscription au test officiel. Aucun score n&apos;est garanti.</p>
         <p>Il faut un accès à internet, un navigateur récent (Safari, Chrome, Firefox ou Edge) et, pour le Listening, un appareil qui peut lire l&apos;anglais à voix haute.</p>
         <h2>Prix et paiement</h2>
-        <p>Le prix en euros est affiché avant la commande. Il est de {site.price} €. TVA : [À COMPLÉTER]. Le paiement se fait en une fois, par Stripe. Il n&apos;y a pas d&apos;abonnement. Une facture est envoyée ou mise à disposition par Stripe.</p>
+        <p>Le prix en euros est affiché avant la commande. Il est de {site.price} €. TVA : {legal.vat}. Le paiement se fait en une fois, par Stripe. Il n&apos;y a pas d&apos;abonnement. Une facture est envoyée ou mise à disposition par Stripe.</p>
         <h2>Accès</h2>
         <p>L&apos;accès s&apos;ouvre dès la confirmation du paiement et dure {site.accessMonths} mois. Il est personnel.</p>
         <h2>Droit de rétractation</h2>
-        <p>Tu as 14 jours à partir de l&apos;achat pour te rétracter, sans donner de raison, même si tu as commencé. Utilise la page <a href={pageHref("retractation")}>Se rétracter</a>, ou écris à [À COMPLÉTER : email]. Tu es remboursé de la totalité, sur le même moyen de paiement, au plus tard 14 jours après ta demande. Ton accès est alors fermé.</p>
+        <p>Tu as 14 jours à partir de l&apos;achat pour te rétracter, sans donner de raison, même si tu as commencé. Utilise la page <a href={pageHref("retractation")}>Se rétracter</a>, ou écris à {legal.email}. Tu es remboursé de la totalité, sur le même moyen de paiement, au plus tard 14 jours après ta demande. Ton accès est alors fermé.</p>
         <p>Modèle de demande : « Je vous notifie ma rétractation du contrat portant sur le programme {site.name}, commandé le [date]. Nom, adresse, date. »</p>
         <h2>Garantie légale de conformité</h2>
-        <p>[À COMPLÉTER : encadré obligatoire sur la garantie légale de conformité des contenus et services numériques, à recopier du texte officiel.]</p>
+        <p>Si le programme ne marche pas comme prévu pendant ton accès, tu peux demander gratuitement sa mise en conformité. Si ce n&apos;est pas possible, tu peux demander une réduction du prix ou un remboursement.</p>
+        <p className="whitespace-pre-line rounded-lg border border-line p-4">{legal.guarantee}</p>
         <h2>Réclamations et médiation</h2>
-        <p>Écris d&apos;abord à [À COMPLÉTER : email]. Sans solution, tu peux saisir gratuitement le médiateur : [À COMPLÉTER : nom, adresse, site].</p>
+        <p>Écris d&apos;abord à {legal.email}. Sans solution, tu peux saisir gratuitement le médiateur : {legal.mediator}.</p>
         <p>Droit applicable : droit français.</p>
       </>
     ),
@@ -89,7 +91,7 @@ export const legalPages: Record<"mentions-legales" | "confidentialite" | "cookie
         <h2>Seulement avec ton accord</h2>
         <ul>
           <li><b>Identifiant de visite</b> : un nombre aléatoire, enregistré avec ton choix, et <b>utm</b>, la pub de ta visite, pour savoir quelles pubs marchent</li>
-          <li><b>Pixel Meta</b> (cookies _fbp et _fbc) : informe Meta de ta visite, du début et de la fin du test, du clic sur l&apos;offre, de l&apos;inscription et de l&apos;achat. Ton email n&apos;est pas envoyé à Meta par ce site. Durée : [À COMPLÉTER et vérifier chez Meta]</li>
+          <li><b>Pixel Meta</b> (cookies _fbp et _fbc) : informe Meta de ta visite, du début et de la fin du test, du clic sur l&apos;offre, de l&apos;inscription et de l&apos;achat. Ton email n&apos;est pas envoyé à Meta par ce site. Durée : 90 jours</li>
         </ul>
       </>
     ),

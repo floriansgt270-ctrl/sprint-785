@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE, isValidSession } from "@/lib/admin-auth";
+import { missingLegal } from "@/config/legal";
 import { db } from "@/lib/db";
 import { eventNames, type EventName } from "@/lib/validation";
 import { euros } from "@/lib/purchase";
@@ -41,6 +42,15 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     db().purchase.findMany({ orderBy: { createdAt: "desc" }, include: { user: true } }),
     db().question.count({ where: { status: "draft" } }),
   ]);
+  const { RESEND_API_KEY, EMAIL_FROM, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, SALES_OPEN } = process.env;
+  const steps: [string, boolean, string][] = [
+    ["Informations légales", !missingLegal.length, `Il manque : ${missingLegal.join(", ")}.`],
+    ["Emails (Resend)", Boolean(RESEND_API_KEY && EMAIL_FROM), "Ajoute RESEND_API_KEY et EMAIL_FROM dans Railway. Sans eux, aucun email ne part."],
+    ["Paiement (Stripe)", Boolean(STRIPE_SECRET_KEY && STRIPE_WEBHOOK_SECRET), "Ajoute STRIPE_SECRET_KEY et STRIPE_WEBHOOK_SECRET dans Railway."],
+    ["Argent réel", Boolean(STRIPE_SECRET_KEY?.includes("_live_")), "Stripe n'est pas encore en mode réel : seules les cartes de test marchent."],
+    ["Questions relues", !drafts, `Il reste ${drafts} questions à relire.`],
+    ["Ventes ouvertes", SALES_OPEN === "true", "À faire en dernier : mets SALES_OPEN à true dans Railway."],
+  ];
   const paid = purchases.filter((p) => p.status === "paid");
   const waiting = leads.filter((l) => !l.notifiedAt).length;
   const total = (e: EventName) => (e === "Lead" ? leads.length : e === "Purchase" ? paid.length : (totals.find((t) => t.event === e)?._sum.count ?? 0));
@@ -61,6 +71,9 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <h2>Ouverture</h2>
         <p>Ventes : <b>{open ? "ouvertes" : "fermées"}</b>. Questions à relire : <b>{drafts}</b>. <a className="underline" href="/admin/contenu">Relire le contenu</a></p>
         <p>Encaissé, hors remboursements : <b>{euros(paid.reduce((n, p) => n + p.amount, 0))}</b></p>
+        <ul className="grid gap-2">{steps.map(([name, done, todo]) => (
+          <li key={name}><b>{done ? "Fait" : "À faire"} : {name}.</b>{!done && ` ${todo}`}</li>
+        ))}</ul>
         {open && waiting > 0 && (
           <form action={notifyLeads} className="grid gap-3">
             <label className="flex items-center gap-3"><input type="checkbox" required className="size-5 accent-action" />J&apos;envoie l&apos;email d&apos;ouverture à {waiting} inscrit(s).</label>

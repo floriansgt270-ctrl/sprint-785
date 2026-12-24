@@ -29,4 +29,6 @@
 - Prisma stays on 7.x: the stable client for 8 was not released when the project started. `npm audit` reports issues in the Prisma command-line tool's dependencies; review at each upgrade.
 - The rate limiter lives in memory: one server instance only.
 - `content/` (paid questions and answers) is ignored by git while the repository is public. Never commit it there.
-- Legal pages are drafts with `[À COMPLÉTER]`, to be reviewed by a professional.
+- Legal pages are drafts, to be reviewed by a professional. The seller's details come from `LEGAL_*` variables (`src/config/legal.ts`), never from the code: the repository is public. Sales stay closed while one is empty.
+- The daily job deletes leads after 12 months and accounts 12 months after their last access.
+- Hosted on Railway (project `sprint-785`, Europe): a push to `main` deploys. Its options are set in Railway, which no longer reads `railway.json`.

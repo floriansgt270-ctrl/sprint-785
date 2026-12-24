@@ -21,7 +21,7 @@ const virtual = {
 };
 const { outputFiles } = await build({
   entryPoints: ["preview/main.tsx"], bundle: true, write: false, minify: true, jsx: "automatic", target: "es2022",
-  define: { "process.env.NODE_ENV": '"production"' }, plugins: [swapApi, virtual],
+  define: { "process.env.NODE_ENV": '"production"', "process.env": "{}" }, plugins: [swapApi, virtual],
 });
 execFileSync("npx", ["@tailwindcss/cli", "-i", "src/app/globals.css", "-o", "preview/dist/site.css", "--minify"], { stdio: "ignore" });
 const font = readFileSync("node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2", "base64");

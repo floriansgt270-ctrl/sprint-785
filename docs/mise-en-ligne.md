@@ -10,7 +10,7 @@ Rien n'est encore en ligne. Compte une demi-journée, plus la relecture des ques
 - [ ] Un compte Railway (hébergement), Stripe (paiement), Resend (emails), et Meta si tu fais de la pub
 - [ ] Une relecture des textes légaux par un professionnel
 
-Cherche `À COMPLÉTER` dans `src/components/Legal.tsx` et `src/app/retractation/page.tsx`, et remplis chaque trou.
+Dans Railway (service `sprint-785`, onglet Variables), remplis `LEGAL_NAME`, `LEGAL_ADDRESS`, `LEGAL_SIRET`, `LEGAL_VAT`, `LEGAL_EMAIL`, `LEGAL_PHONE`, `LEGAL_MEDIATOR` et `LEGAL_GUARANTEE`. Pour le dernier, recopie le texte officiel sur les contenus et services numériques, sur [Légifrance](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000045981322/). Les pages se remplissent toutes seules, et la page `/admin` dit ce qui manque.
 
 ## 2. Hébergement (Railway)
 
