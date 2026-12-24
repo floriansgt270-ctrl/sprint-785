@@ -12,13 +12,19 @@
 - No ETS logo. Questions are original; AI-written ones stay drafts until a person reviews them.
 
 ## Commands
-`npm run dev`, `npm run build`, `npm start`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run e2e` (after a build, with a database), `npm run db:deploy` (migrations), `npm run preview` (static page in `preview/dist`, same components, saves nothing).
+`npm run dev`, `npm run build`, `npm start`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run e2e` (after a build, with a database), `npm run db:deploy` (migrations), `npm run preview` (static page in `preview/dist`, same components, saves nothing), `npm run content` (loads `content/` into the database; keeps what was edited in the admin).
 
 ## Decisions
 - Product name, prices and seasonal copy: `src/config/site.ts`.
-- Price: 19 € at launch, then 49 € (changed by the owner on 2026-12-24, was 39 then 69). Chosen on the server from `LAUNCH_END`. 49 € is shown as the future price, not struck through, because it was never charged.
+- Price: 19 €, fixed, one payment (`site.price`, decided by the owner on 2026-12-24). They asked for a crossed-out 39 €: not done, because 39 € was never charged and a false former price is a misleading practice in France.
 - Measurement: anonymous daily totals for everyone, without identifier or UTM. Per-ad detail and the Meta Pixel only after consent (the CNIL exemption excludes UTM).
 - Unsubscribing deletes the lead.
+- Access opens only from the Stripe webhook (`src/lib/purchase.ts`): signed, and each event is recorded with its effects in one transaction.
+- Sales stay closed until `SALES_OPEN=true`, Stripe is configured and all 30 sessions and 4 mock exams are published (`src/lib/sales.ts`).
+- Login by email link, no password. The link opens a page with a button, because mail scanners open links.
+- Answers and explanations of a question leave the server only after the student has answered (or finished the exam).
+- The exam clock is the server's. Listening uses the device's English voices; set `audioUrl` to use recordings instead.
+- 14-day withdrawal without waiver, refunded automatically (`/retractation`).
 - Unanswered questions are shown as "pas eu le temps" and never make a weak point. The score formula still counts them as wrong.
 - Prisma stays on 7.x: the stable client for 8 was not released when the project started. `npm audit` reports issues in the Prisma command-line tool's dependencies; review at each upgrade.
 - The rate limiter lives in memory: one server instance only.

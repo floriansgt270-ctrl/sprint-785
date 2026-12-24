@@ -1,5 +1,5 @@
 import { site } from "@/config/site";
-import type { Offer } from "@/lib/offer";
+import { pageHref } from "@/lib/api";
 import { BuyButton } from "./BuyButton";
 import { Footer } from "./Footer";
 import { Quiz } from "./Quiz";
@@ -8,16 +8,18 @@ import { Result } from "./Result";
 const faq = [
   ["Je passe le test dans moins de 30 jours, ça vaut le coup ?", "Oui si tu as au moins deux semaines. Tu peux faire deux séances par jour et garder les examens blancs pour la dernière semaine."],
   ["Vous garantissez un score ?", "Non. Le résultat dépend de ton niveau de départ et de ta régularité. Le mini-test te montre où travailler en priorité."],
+  ["Et si je change d'avis ?", "Tu as 14 jours après l'achat pour te rétracter, depuis le lien en bas de page. Tu es remboursé en totalité."],
+  ["Comment se passe le Listening ?", "Les dialogues sont lus par les voix anglaises de ton téléphone ou de ton ordinateur. Utilise Safari ou Chrome, et des écouteurs si tu peux."],
   ["Pourquoi 785 ?", "C'est le score total Listening et Reading qui correspond au niveau B2, demandé par de nombreuses écoles. Vérifie toujours le score exact exigé par la tienne."],
   ["Les questions viennent du vrai test ?", "Non, elles sont toutes originales, écrites pour travailler les mêmes compétences."],
 ];
 
-export function Landing({ offer }: { offer: Offer }) {
+export function Landing({ open }: { open: boolean }) {
   return (
     <>
       <a href="#offre" className="block bg-navy px-4 py-2.5 text-center text-[15px] text-white">
         {site.promo}{" "}
-        <b>{offer.nextPrice ? `${offer.price} € au lancement, puis ${offer.nextPrice} €` : `Le programme à ${offer.price} €`}</b>
+        <b>Le programme complet à {site.price} €</b>
       </a>
       <header className="border-b border-line bg-surface px-[max(5vw,16px)] py-2.5">
         <div className="in flex items-center justify-between gap-3">
@@ -25,6 +27,7 @@ export function Landing({ offer }: { offer: Offer }) {
           <nav aria-label="Navigation" className="flex items-center gap-6 font-medium">
             <a className="py-2.5 max-[560px]:hidden" href="#methode">Méthode</a>
             <a className="py-2.5 max-[560px]:hidden" href="#offre">Tarif</a>
+            {open && <a className="py-2.5" href={pageHref("connexion")}>Connexion</a>}
             <a className="btn !min-h-11 !px-4.5 !py-2" href="#test">Test gratuit</a>
           </nav>
         </div>
@@ -68,10 +71,9 @@ export function Landing({ offer }: { offer: Offer }) {
             <div>
               <h2>{site.offerTitle}</h2>
               <p className="mt-3">{site.offerIntro}</p>
-              <p className="my-3.5 text-[clamp(56px,8vw,80px)] font-bold leading-none tracking-[-0.05em]">{offer.price} €</p>
-              {offer.nextPrice && <p className="mb-3 inline-block rounded-md bg-white px-2.5 py-1 text-[15px] font-semibold text-[#12213a]">Offre de lancement, puis {offer.nextPrice} €</p>}
-              {offer.notice && <p className="mb-3">{offer.notice}</p>}
-              <p>Un seul paiement, {site.accessMonths} mois d&apos;accès.<br />Pas d&apos;abonnement, rien à résilier.</p>
+              <p className="my-3.5 text-[clamp(56px,8vw,80px)] font-bold leading-none tracking-[-0.05em]">{site.price} €</p>
+              <p className="mb-3 inline-block rounded-md bg-white px-2.5 py-1 text-[15px] font-semibold text-[#12213a]">Un seul paiement, sans abonnement</p>
+              <p>{site.accessMonths} mois d&apos;accès à tout le programme.<br />Rien à résilier, 14 jours pour changer d&apos;avis.</p>
             </div>
             <div className="sheet">
               <h3>Dans le programme</h3>
@@ -81,8 +83,8 @@ export function Landing({ offer }: { offer: Offer }) {
                 <li>Chaque erreur expliquée en français</li>
                 <li>Accès sur téléphone et ordinateur</li>
               </ul>
-              <BuyButton />
-              <p className="mt-3"><small>Ouverture prochaine. Aucun paiement pour l&apos;instant.</small></p>
+              <BuyButton open={open} />
+              <p className="mt-3"><small>{open ? "Paiement sécurisé par Stripe. Tu as 14 jours pour changer d'avis." : "Ouverture prochaine. Aucun paiement pour l'instant."}</small></p>
             </div>
           </div>
         </section>

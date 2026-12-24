@@ -47,6 +47,7 @@ export function CookieSettings() {
   const { status } = useConsent();
   function reopen() {
     clearPixelCookies();
+    try { sessionStorage.removeItem("utm"); } catch {}
     resetConsent();
     // A loaded Pixel can only be removed by a fresh page.
     if (status === "granted") location.reload();

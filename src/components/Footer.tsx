@@ -10,6 +10,8 @@ export function Footer() {
           <a className="underline" href={pageHref("mentions-legales")}>Mentions légales</a>
           <a className="underline" href={pageHref("confidentialite")}>Confidentialité</a>
           <a className="underline" href={pageHref("cookies")}>Cookies</a>
+          <a className="underline" href={pageHref("cgv")}>Conditions de vente</a>
+          <a className="underline" href={pageHref("retractation")}>Se rétracter</a>
           <CookieSettings />
         </nav>
         <p>TOEIC® est une marque déposée d&apos;ETS. {site.name} est un outil indépendant, ni affilié à ETS ni approuvé par ETS.</p>

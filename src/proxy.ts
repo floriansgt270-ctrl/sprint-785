@@ -12,7 +12,7 @@ export function proxy(request: NextRequest) {
     "font-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",
-    "form-action 'self'",
+    "form-action 'self' https://checkout.stripe.com",
     "frame-ancestors 'none'",
   ].join("; ");
   const headers = new Headers(request.headers);
@@ -22,4 +22,4 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: "/((?!api|_next/static|_next/image|icon.svg|favicon.ico).*)" };
+export const config = { matcher: "/((?!api|_next/static|_next/image|icon.svg|exams|opengraph-image|robots.txt|sitemap.xml|favicon.ico).*)" };

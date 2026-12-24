@@ -43,3 +43,7 @@ export function buildPlan(results: CategoryResult[]): Week[] {
     { title: "Rythme du test", text: "Gestion du temps et retour sur tes erreurs avant le jour J." },
   ];
 }
+
+/** Error rate per category, sent with the order so that the programme starts with the weak points. */
+export const quizProfile = (answers: Answers): Partial<Record<Category, number>> =>
+  Object.fromEntries(categoryResults(answers).filter((r) => r.right + r.wrong > 0).map((r) => [r.category, errorRate(r)]));

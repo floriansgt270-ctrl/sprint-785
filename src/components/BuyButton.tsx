@@ -6,13 +6,14 @@ import { estimateReading } from "@/lib/score";
 import { currentUtm, track } from "@/lib/tracking";
 import { quizStore } from "./quiz-store";
 
-export function BuyButton() {
+export function BuyButton({ open: salesOpen }: { open: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const quiz = quizStore.use();
 
   function open() {
     track("BuyClick");
+    if (salesOpen) return location.assign(pageHref("acheter"));
     dialog.current?.showModal();
   }
 

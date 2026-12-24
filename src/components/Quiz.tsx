@@ -1,9 +1,32 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { questions } from "@/content/questions";
+import { useEffect, useRef, useState, type Ref } from "react";
+import { questions, type Question } from "@/content/questions";
 import { answer, expire, goBack, goForward, secondsLeft, TIME_LIMIT, type QuizState } from "@/lib/quiz-state";
 import { track } from "@/lib/tracking";
 import { quizStore } from "./quiz-store";
+
+type BodyProps = { question: Question; chosen: number | null; headingRef?: Ref<HTMLHeadingElement>; onChoose?: (option: number) => void };
+
+function Body({ question, chosen, headingRef, onChoose }: BodyProps) {
+  return (
+    <>
+      {question.passage && (
+        <div lang="en" className="mb-4 whitespace-pre-line rounded-md bg-bg p-3.5 text-[15px] leading-normal">{question.passage}</div>
+      )}
+      <h2 ref={headingRef} tabIndex={-1} lang="en" className="mb-4 !text-xl !font-normal !leading-snug !tracking-normal outline-none">
+        {question.text.replace("___", "______")}
+      </h2>
+      <div lang="en" className="grid gap-2">
+        {question.options.map((option, i) => (
+          <button key={option} className="option" aria-pressed={chosen === i} onClick={() => onChoose?.(i)}>
+            <span aria-hidden="true">{"ABCD"[i]}</span>
+            {option}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
 
 export function Quiz() {
   const state = quizStore.use();
@@ -66,22 +89,16 @@ export function Quiz() {
         <p className="text-xl">Ton estimation est prête, <a className="link" href="#result">juste en dessous</a>.</p>
       ) : (
         <>
-          {question.passage && (
-            <div lang="en" className="mb-4 whitespace-pre-line rounded-md bg-bg p-3.5">{question.passage}</div>
-          )}
-          <h2 ref={heading} tabIndex={-1} lang="en" className="mb-4 !text-xl !font-normal !leading-snug !tracking-normal outline-none">
-            {question.text.replace("___", "______")}
-          </h2>
-          <div lang="en" className="grid gap-2">
-            {question.options.map((option, i) => (
-              <button key={option} className="option" aria-pressed={chosen === i}
-                onClick={() => apply(answer(quizStore.get(), i, Date.now()))}>
-                <span aria-hidden="true">{"ABCD"[i]}</span>
-                {option}
-              </button>
+          <div className="grid">
+            <div className="[grid-area:1/1]">
+              <Body question={question} chosen={chosen} headingRef={heading} onChoose={(i) => apply(answer(quizStore.get(), i, Date.now()))} />
+            </div>
+            {/* Every question sits invisibly in the same cell: the longest one sets the height, at any width. */}
+            {questions.map((q, i) => i !== state.index && (
+              <div key={i} aria-hidden="true" inert className="invisible [grid-area:1/1]"><Body question={q} chosen={null} /></div>
             ))}
           </div>
-          <div className="flex justify-between gap-4">
+          <div className="flex min-h-13 justify-between gap-4">
             {state.index > 0 && (
               <button className="link mt-2" onClick={() => apply(goBack(quizStore.get()))}>Question précédente</button>
             )}

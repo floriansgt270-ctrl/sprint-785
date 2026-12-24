@@ -7,17 +7,25 @@ declare global {
   interface Window { fbq?: Fbq; _fbq?: Fbq }
 }
 
+/** The ad of this visit. Called only after consent: it is then remembered until the tab closes. */
 export function currentUtm(): Utm {
   const p = new URLSearchParams(location.search);
-  return { source: p.get("utm_source"), campaign: p.get("utm_campaign"), content: p.get("utm_content") };
+  const utm = { source: p.get("utm_source"), campaign: p.get("utm_campaign"), content: p.get("utm_content") };
+  try {
+    if (utm.source || utm.campaign || utm.content) sessionStorage.setItem("utm", JSON.stringify(utm));
+    else return (JSON.parse(sessionStorage.getItem("utm") ?? "null") as Utm | null) ?? utm;
+  } catch {}
+  return utm;
 }
+
+const standard: EventName[] = ["PageView", "Lead"];
 
 /** Anonymous total for everyone; per-ad detail and Meta only after consent. */
 export function track(event: EventName, repeat = false) {
   const consent = getConsent();
   const granted = consent.status === "granted";
   sendEvent({ event, ...(repeat && { repeat }), ...(granted && { consented: { visitorId: consent.visitorId, utm: currentUtm() } }) });
-  if (granted) window.fbq?.(event === "Lead" || event === "PageView" ? "track" : "trackCustom", event);
+  if (granted) window.fbq?.(standard.includes(event) ? "track" : "trackCustom", event);
 }
 
 export function loadPixel(id: string) {
@@ -38,4 +46,18 @@ export function clearPixelCookies() {
     document.cookie = `${name}=; Max-Age=0; path=/`;
     for (let i = 0; i < parts.length - 1; i++) document.cookie = `${name}=; Max-Age=0; path=/; domain=.${parts.slice(i).join(".")}`;
   }
+}
+
+/** Once per order, whatever the number of reloads. The order number lets Meta drop a duplicate. */
+export function trackPurchase(orderId: string, amount: number, pixelId: string | null) {
+  const key = `purchase-${orderId}`;
+  try {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, "1");
+  } catch {}
+  const consent = getConsent();
+  sendEvent({ event: "Purchase", ...(consent.status === "granted" && { consented: { visitorId: consent.visitorId, utm: currentUtm() } }) });
+  if (consent.status !== "granted" || !pixelId) return;
+  loadPixel(pixelId);
+  window.fbq?.("track", "Purchase", { value: amount, currency: "EUR" }, { eventID: orderId });
 }
