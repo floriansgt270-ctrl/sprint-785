@@ -14,7 +14,7 @@ Cherche `À COMPLÉTER` dans `src/components/Legal.tsx` et `src/app/retractation
 
 ## 2. Hébergement (Railway)
 
-1. Mets le code dans un dépôt GitHub privé.
+1. Le code est dans le dépôt GitHub `sprint-785`, sans le dossier `content/` (les questions payantes).
 2. Dans Railway : nouveau projet, puis « Deploy from GitHub repo ». Ajoute une base PostgreSQL au même projet. Choisis une région en Europe pour les deux.
 3. Dans les variables du site, ajoute :
 
@@ -28,7 +28,7 @@ Cherche `À COMPLÉTER` dans `src/components/Legal.tsx` et `src/app/retractation
 | `ALERT_EMAIL` | ton email, pour recevoir les erreurs |
 
 4. Relie ton domaine dans les réglages du service.
-5. Charge les questions une fois, depuis ton ordinateur, avec l'adresse publique de la base : `DATABASE_URL="..." npm run content`.
+5. Remets le dossier `content/` de l'archive ZIP dans le projet, puis charge les questions une fois, depuis ton ordinateur, avec l'adresse publique de la base : `DATABASE_URL="..." npm run content`.
 
 `railway.json` fait le reste : compilation, mise à jour de la base, contrôle de santé. Garde **une seule instance** : la limite d'essais est en mémoire.
 

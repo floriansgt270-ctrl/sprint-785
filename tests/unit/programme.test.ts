@@ -119,8 +119,10 @@ describe("validation", () => {
   });
 });
 
-describe("content", () => {
-  const load = (dir: string) => readdirSync(`content/${dir}`).map((f) => moduleSchema.parse(JSON.parse(readFileSync(`content/${dir}/${f}`, "utf8"))));
+// The paid questions are not in the repository: checked wherever they are present.
+const hasContent = existsSync("content/units");
+describe.skipIf(!hasContent)("content", () => {
+  const load = (dir: string) => !hasContent ? [] : readdirSync(`content/${dir}`).map((f) => moduleSchema.parse(JSON.parse(readFileSync(`content/${dir}/${f}`, "utf8"))));
   const units = load("units"), exams = load("exams");
   const all = [...units, ...exams].flatMap((m) => m.questions);
   it("has 30 sessions of 12 questions and 4 exams with the real test's structure", () => {

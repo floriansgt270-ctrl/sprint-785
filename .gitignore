@@ -9,3 +9,6 @@ preview/dist
 test-results
 playwright-report
 *.tsbuildinfo
+
+# Paid questions and answers: never in a public repository
+/content/

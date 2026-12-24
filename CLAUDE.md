@@ -28,4 +28,5 @@
 - Unanswered questions are shown as "pas eu le temps" and never make a weak point. The score formula still counts them as wrong.
 - Prisma stays on 7.x: the stable client for 8 was not released when the project started. `npm audit` reports issues in the Prisma command-line tool's dependencies; review at each upgrade.
 - The rate limiter lives in memory: one server instance only.
+- `content/` (paid questions and answers) is ignored by git while the repository is public. Never commit it there.
 - Legal pages are drafts with `[À COMPLÉTER]`, to be reviewed by a professional.
