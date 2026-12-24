@@ -151,3 +151,9 @@ test("refuses forged requests and unauthenticated admin access", async ({ reques
   await page.goto("/admin");
   await expect(page.getByLabel("Mot de passe")).toBeVisible();
 });
+
+test("students can log in from the home page even while sales are closed", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Espace élève" }).click();
+  await expect(page).toHaveURL(/connexion$/);
+});

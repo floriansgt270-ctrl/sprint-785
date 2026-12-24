@@ -6,7 +6,9 @@ export function Footer() {
   return (
     <footer className="border-t border-line px-[max(5vw,16px)] pb-10 pt-7 text-sm text-soft">
       <div className="in">
-        <nav aria-label="Informations légales" className="mb-3 flex flex-wrap gap-x-5 gap-y-1 [&>*]:py-2">
+        <nav aria-label="Pied de page" className="mb-3 flex flex-wrap gap-x-5 gap-y-1 [&>*]:py-2">
+          {/* Always there: students keep their access when sales are paused. */}
+          <a className="underline" href={pageHref("connexion")}>Espace élève</a>
           <a className="underline" href={pageHref("mentions-legales")}>Mentions légales</a>
           <a className="underline" href={pageHref("confidentialite")}>Confidentialité</a>
           <a className="underline" href={pageHref("cookies")}>Cookies</a>
