@@ -9,7 +9,7 @@ type Message = { to: string; subject: string; text: string; unsubscribeUrl?: str
 
 /** Returns false when nothing was sent: emails off (no key) or refused by the provider. */
 export async function sendEmail({ to, subject, text, unsubscribeUrl }: Message): Promise<boolean> {
-  const { RESEND_API_KEY, EMAIL_FROM, EMAIL_FILE } = process.env;
+  const { RESEND_API_KEY, EMAIL_FROM, EMAIL_FILE, LEGAL_EMAIL } = process.env;
   if (EMAIL_FILE) {
     await appendFile(EMAIL_FILE, JSON.stringify({ to, subject, text }) + "\n");
     return true;
@@ -17,6 +17,7 @@ export async function sendEmail({ to, subject, text, unsubscribeUrl }: Message):
   if (!RESEND_API_KEY || !EMAIL_FROM) return false;
   const { error } = await new Resend(RESEND_API_KEY).emails.send({
     from: EMAIL_FROM, to, subject, text,
+    ...(LEGAL_EMAIL && { replyTo: LEGAL_EMAIL }),
     ...(unsubscribeUrl && { headers: { "List-Unsubscribe": `<${unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } }),
   });
   if (error) console.error("Email failed:", error.name);
