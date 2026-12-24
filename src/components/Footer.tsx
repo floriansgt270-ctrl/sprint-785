@@ -1,0 +1,19 @@
+import { site } from "@/config/site";
+import { pageHref } from "@/lib/api";
+import { CookieSettings } from "./CookieBanner";
+
+export function Footer() {
+  return (
+    <footer className="border-t border-line px-[max(5vw,16px)] pb-10 pt-7 text-sm text-soft">
+      <div className="in">
+        <nav aria-label="Informations légales" className="mb-3 flex flex-wrap gap-x-5 gap-y-1 [&>*]:py-2">
+          <a className="underline" href={pageHref("mentions-legales")}>Mentions légales</a>
+          <a className="underline" href={pageHref("confidentialite")}>Confidentialité</a>
+          <a className="underline" href={pageHref("cookies")}>Cookies</a>
+          <CookieSettings />
+        </nav>
+        <p>TOEIC® est une marque déposée d&apos;ETS. {site.name} est un outil indépendant, ni affilié à ETS ni approuvé par ETS.</p>
+      </div>
+    </footer>
+  );
+}
