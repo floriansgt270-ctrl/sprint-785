@@ -19,6 +19,7 @@ model Lead {
   utmContent       String?
   scoreLow         Int?
   scoreHigh        Int?
+  notifiedAt       DateTime?
 }
 
 /// Anonymous totals for everyone: no identifier, no UTM.
@@ -41,4 +42,181 @@ model ConsentedEvent {
   createdAt   DateTime @default(now())
 
   @@index([createdAt])
+}
+
+/// Created by a paid order. Someone who never bought has no account.
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  examDate     DateTime?     @db.Date
+  targetScore  Int           @default(785)
+  /// Error rate per category from the free test, e.g. {"verbs": 0.67}
+  profile      Json          @default("{}")
+  onboardedAt  DateTime?
+  reminders    Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  loginTokens  LoginToken[]
+  sessions     AuthSession[]
+  purchases    Purchase[]
+  runs         StudyRun[]
+  attempts     Attempt[]
+  reviews      ReviewItem[]
+  examAttempts ExamAttempt[]
+  emails       EmailLog[]
+}
+
+/// Only the hash is stored, for login links as for sessions.
+model LoginToken {
+  hash      String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+}
+
+model AuthSession {
+  hash      String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+}
+
+/// Kept without the person when an account is deleted (accounting records).
+model Purchase {
+  id              String    @id @default(cuid())
+  userId          String?
+  user            User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  stripeSessionId String    @unique
+  paymentIntent   String?   @unique
+  amount          Int
+  currency        String
+  status          String    @default("paid")
+  termsAcceptedAt DateTime
+  createdAt       DateTime  @default(now())
+  accessUntil     DateTime
+  /// Set when the student used the online withdrawal form.
+  withdrawnAt     DateTime?
+}
+
+model StripeEvent {
+  id        String   @id
+  createdAt DateTime @default(now())
+}
+
+/// A study session of the programme ("unit") or a mock exam.
+model Module {
+  id           String        @id
+  kind         String
+  category     String?
+  position     Int
+  title        String
+  lesson       String[]
+  questions    Question[]
+  runs         StudyRun[]
+  examAttempts ExamAttempt[]
+}
+
+/// Text or recording shared by several questions.
+model Stimulus {
+  id        String     @id
+  kind      String
+  text      String
+  audioUrl  String?
+  questions Question[]
+}
+
+model Question {
+  id          String       @id
+  moduleId    String
+  module      Module       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  position    Int
+  part        Int
+  category    String
+  difficulty  Int
+  text        String
+  options     String[]
+  answer      Int
+  explanation String
+  /// Question and options are heard, not read (parts 1 and 2).
+  spoken      Boolean      @default(false)
+  image       String?
+  audioUrl    String?
+  stimulusId  String?
+  stimulus    Stimulus?    @relation(fields: [stimulusId], references: [id])
+  /// "draft" until a person has read it, then "published".
+  status      String       @default("draft")
+  /// Set by the admin editor: the import no longer overwrites this question.
+  editedAt    DateTime?
+  attempts    Attempt[]
+  reviews     ReviewItem[]
+
+  @@unique([moduleId, position])
+}
+
+/// One sitting: a unit plus the reviews due that day (moduleId is null for reviews only).
+model StudyRun {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moduleId    String?
+  module      Module?   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  questionIds String[]
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+  attempts    Attempt[]
+
+  @@index([userId, completedAt])
+}
+
+model Attempt {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  runId      String
+  run        StudyRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  choice     Int
+  correct    Boolean
+  durationMs Int
+  createdAt  DateTime @default(now())
+
+  @@unique([runId, questionId])
+  @@index([userId])
+}
+
+model ReviewItem {
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  step       Int      @default(0)
+  dueOn      DateTime @db.Date
+
+  @@id([userId, questionId])
+}
+
+model ExamAttempt {
+  id                 String    @id @default(cuid())
+  userId             String
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moduleId           String
+  module             Module    @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  /// {questionId: option index}
+  answers            Json      @default("{}")
+  listeningStartedAt DateTime  @default(now())
+  listeningEndedAt   DateTime?
+  readingStartedAt   DateTime?
+  finishedAt         DateTime?
+  listeningRight     Int?
+  readingRight       Int?
+
+  @@index([userId, moduleId])
+}
+
+/// One row per email already sent, so that a retry never sends it twice.
+model EmailLog {
+  key    String   @id
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sentAt DateTime @default(now())
 }

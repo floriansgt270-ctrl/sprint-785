@@ -14,7 +14,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "db:deploy": "prisma migrate deploy",
-    "preview": "node preview/build.mjs"
+    "preview": "node preview/build.mjs",
+    "content": "tsx scripts/import-content.ts"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.1",
@@ -25,6 +26,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "resend": "^6.51.2",
+    "stripe": "^23.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -42,10 +44,13 @@
     "eslint-config-next": "^16.5.3",
     "prisma": "^7.10.1",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "playwright-core": "1.63.0"
+    "playwright-core": "1.63.0",
+    "effect": "^3.22.6",
+    "mysql2": "^3.27.0"
   }
 }
