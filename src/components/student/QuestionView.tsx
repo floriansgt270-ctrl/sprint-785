@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- small local drawings */
 import type { Ref } from "react";
+import { imageSrc } from "@/lib/api";
 import type { PlayerQuestion } from "@/lib/player-types";
 import { Audio, spokenScript } from "./Audio";
 
@@ -31,7 +32,7 @@ export function QuestionView({ question: q, chosen, answer, onChoose, sound, hea
             <Audio key={q.stimulus.id} script={q.stimulus.text} url={q.stimulus.audioUrl} once={once(q.stimulus.id)} />
             {corrected && <details className="mb-4"><summary>Lire le texte de l&apos;audio</summary><p lang="en" className="whitespace-pre-line">{q.stimulus.text}</p></details>}
           </>)}
-      {q.image && <img src={`/exams/${q.image}.svg`} alt="Image à décrire. Les phrases sont lues à voix haute." className="mb-4 w-full max-w-md rounded-md border border-line" />}
+      {q.image && <img src={imageSrc(q.image)} alt="Image à décrire. Les phrases sont lues à voix haute." className="mb-4 w-full max-w-md rounded-md border border-line" />}
       {q.spoken && <Audio key={q.id} script={spokenScript(q)} url={q.audioUrl} once={once(q.id)} />}
       <h2 ref={headingRef} tabIndex={-1} lang={q.spoken && !corrected ? "fr" : "en"} className="mb-4 !text-xl !font-normal !leading-snug !tracking-normal outline-none">
         {text.replace("___", "______")}

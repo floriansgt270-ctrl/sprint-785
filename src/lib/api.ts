@@ -32,3 +32,6 @@ export const sendExam = (payload: ExamPayload) => call<ExamState>("/api/exam", p
 
 export const leadDone = "C'est noté. Tu recevras un email à l'ouverture du programme.";
 export const pageHref = (slug: string) => `/${slug}`;
+export const imageSrc = (name: string) => `/exams/${name}.svg`;
+/** From the top: a browser otherwise comes back to the same place in what is now another page. */
+export const reloadPage = () => { window.scrollTo(0, 0); location.reload(); };

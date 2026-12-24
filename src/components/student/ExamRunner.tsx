@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { sendExam, type ExamState } from "@/lib/api";
+import { reloadPage, sendExam, type ExamState } from "@/lib/api";
 import { isListening } from "@/lib/exam";
 import type { PlayerQuestion } from "@/lib/player-types";
 import { stopSpeaking } from "@/lib/speech";
@@ -50,7 +50,7 @@ export function ExamRunner({ attemptId, title, questions, answers: saved, initia
         expired.current = true;
         stopSpeaking();
         // After the server's grace period, the page shows the next phase.
-        setTimeout(() => location.reload(), 6000);
+        setTimeout(() => reloadPage(), 6000);
       }
     }, 500);
     return () => clearInterval(timer);
@@ -61,7 +61,7 @@ export function ExamRunner({ attemptId, title, questions, answers: saved, initia
     setError(false);
     const reply = await sendExam({ action, attemptId });
     if (typeof reply === "number") return setError(true);
-    if (reply.phase === "done") return location.reload();
+    if (reply.phase === "done") return reloadPage();
     setState(reply);
     setLeft(reply.endsAt ? reply.endsAt - reply.now : 0);
     setIndex(0);

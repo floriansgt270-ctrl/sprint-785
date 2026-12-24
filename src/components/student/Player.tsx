@@ -77,7 +77,7 @@ export function Player({ runId, title, lesson, questions, answered }: Props) {
 
   return (
     <article className="sheet">
-      <div className="mb-3 flex justify-between gap-3 text-[15px] font-semibold text-soft">
+      <div className="mb-3 flex items-baseline justify-between gap-3 text-[15px] font-semibold text-soft">
         <h1 className="!text-[15px] !font-semibold !tracking-normal">{title}</h1>
         <span className="flex-none">{Math.min(questions.length, count + (result ? 0 : 1))} sur {questions.length}</span>
       </div>
