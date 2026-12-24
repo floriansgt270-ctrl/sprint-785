@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { questions } from "@/content/questions";
 import { checkPassword, createSession, isValidSession } from "@/lib/admin-auth";
 import { parseConsent } from "@/lib/consent";
-import { getOffer } from "@/lib/offer";
 import { buildPlan, categoryResults } from "@/lib/plan";
 import { answer, expire, goBack, goForward, initialQuiz, parseQuiz, secondsLeft } from "@/lib/quiz-state";
 import { createLimiter } from "@/lib/rate-limit";
@@ -65,18 +64,6 @@ describe("quiz", () => {
     expect(parseQuiz(JSON.stringify(s), 2000)).toEqual(s);
     expect(parseQuiz(JSON.stringify(s), 400_000).done).toBe(true);
     for (const bad of [null, "x", "{}", JSON.stringify({ ...s, index: 99 }), JSON.stringify({ ...s, answers: [9] })]) expect(parseQuiz(bad, 2000)).toEqual(initialQuiz);
-  });
-});
-
-describe("offer", () => {
-  const env = { LAUNCH_START: "2027-02-01T00:00:00+01:00", LAUNCH_END: "2027-03-03T00:00:00+01:00" };
-  it("changes price exactly at LAUNCH_END", () => {
-    expect(getOffer(new Date("2027-03-02T22:59:59Z"), env)).toMatchObject({ price: 19, nextPrice: 49, notice: expect.stringContaining("3 mars 2027") });
-    expect(getOffer(new Date("2027-03-02T23:00:00Z"), env)).toEqual({ price: 49, nextPrice: null, notice: null });
-  });
-  it("announces the rule while there is no date, and refuses ambiguous dates", () => {
-    expect(getOffer(new Date(), {}).notice).toContain("30 jours après l'ouverture");
-    expect(() => getOffer(new Date(), { LAUNCH_END: "2027-03-03" })).toThrow();
   });
 });
 

@@ -1,18 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { Client } from "pg";
-import "dotenv/config";
 import { questions } from "../../src/content/questions";
-
-async function sql(query: string, values: unknown[]) {
-  const client = new Client({ connectionString: process.env.DATABASE_URL });
-  await client.connect();
-  try {
-    return (await client.query(query, values)).rows;
-  } finally {
-    await client.end();
-  }
-}
+import { expectAccessible, sql } from "./helpers";
 
 /** Records what the page sends to Meta, without reaching Meta. */
 async function watchMeta(page: Page) {
@@ -30,11 +18,6 @@ async function takeTest(page: Page) {
     await page.locator("#test .option").nth(q.answer).click();
   }
   await expect(page.getByTestId("range")).toHaveText("415 à 495");
-}
-
-async function expectAccessible(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
 }
 
 test("accepting: test, purchase intent, email, ad attribution, admin, unsubscribe", async ({ page }) => {
@@ -69,7 +52,7 @@ test("accepting: test, purchase intent, email, ad attribution, admin, unsubscrib
   await expect(page.getByText(email)).toHaveCount(0);
   await page.getByLabel("Mot de passe").fill(process.env.ADMIN_PASSWORD!);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page.getByRole("row", { name: new RegExp(`c1 / ${ad} 1 1 1 1 1`) })).toBeVisible();
+  await expect(page.getByRole("row", { name: new RegExp(`c1 / ${ad} 1 1 1 1 1 0`) })).toBeVisible();
   await expect(page.getByRole("cell", { name: email })).toBeVisible();
 
   await page.goto(`/unsubscribe?token=${lead.unsubscribeToken}`);
@@ -114,6 +97,24 @@ test("keeps progress after a reload, shows the chosen answer, ends at zero", asy
   await expect(page.locator("#result")).toContainText("13 questions sans réponse");
 });
 
+test("the question card keeps the same size on every screen", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Refuser" }).click();
+  for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate(() => localStorage.removeItem("quiz-v1"));
+    await page.reload();
+    const heights = new Set<number>();
+    for (const [i] of questions.entries()) {
+      await expect(page.getByText(`Question ${i + 1} sur 15`)).toBeVisible();
+      heights.add(Math.round((await page.locator("#test").boundingBox())!.height));
+      if (i < 14) await page.locator("#test .option").first().click();
+    }
+    expect([...heights], `${width} px`).toHaveLength(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
+
 test("works with the keyboard only", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Refuser" }).focus();
@@ -128,7 +129,7 @@ test("works with the keyboard only", async ({ page }) => {
 for (const colorScheme of ["light", "dark"] as const) {
   test(`every page is accessible and fits 360 px (${colorScheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    for (const path of ["/", "/mentions-legales", "/confidentialite", "/cookies", "/admin", "/unsubscribe?token=x"]) {
+    for (const path of ["/", "/mentions-legales", "/confidentialite", "/cookies", "/cgv", "/connexion", "/retractation", "/acheter", "/merci", "/nexiste-pas", "/admin", "/unsubscribe?token=x"]) {
       await page.goto(path);
       await expectAccessible(page);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(360);
