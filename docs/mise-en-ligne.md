@@ -30,7 +30,7 @@ Cherche `À COMPLÉTER` dans `src/components/Legal.tsx` et `src/app/retractation
 4. Relie ton domaine dans les réglages du service.
 5. Remets le dossier `content/` de l'archive ZIP dans le projet, puis envoie les questions au site, en brouillon : `for f in content/*/*.json; do curl -f -X POST -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" --data-binary @$f https://ton-domaine.fr/api/content; done`
 
-`railway.json` fait le reste : compilation, mise à jour de la base, contrôle de santé. Garde **une seule instance** : la limite d'essais est en mémoire.
+Dans les réglages du service (**Settings**), mets : Build Command `npm run build`, Pre-deploy Command `npm run db:deploy` (met la base à jour), Start Command `npm start`, Healthcheck Path `/api/health`, région Europe. Garde **une seule instance** : la limite d'essais est en mémoire.
 
 ## 3. Emails (Resend)
 
