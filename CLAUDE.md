@@ -12,7 +12,7 @@
 - No ETS logo. Questions are original; AI-written ones stay drafts until a person reviews them.
 
 ## Commands
-`npm run dev`, `npm run build`, `npm start`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run e2e` (after a build, with a database), `npm run db:deploy` (migrations), `npm run preview` (static page in `preview/dist`, same components, saves nothing), `npm run content` (loads `content/` into the database; keeps what was edited in the admin).
+`npm run dev`, `npm run build`, `npm start`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run e2e` (after a build, on a test database only: it deletes accounts), `npm run db:deploy` (migrations), `npm run preview` (static page in `preview/dist`, same components, saves nothing), `npm run content` (loads `content/` into the database; keeps what was edited in the admin).
 
 ## Decisions
 - Product name, prices and seasonal copy: `src/config/site.ts`.
