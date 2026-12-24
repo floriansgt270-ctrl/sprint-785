@@ -1,4 +1,4 @@
-import { readFileSync, rmSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import Stripe from "stripe";
 import { CRON_SECRET, EMAILS, WEBHOOK_SECRET } from "../../playwright.config";
@@ -454,4 +454,13 @@ test("deleting the account removes the person and keeps the sale", async () => {
 
 test("no error in the browser during all of this", () => {
   expect(errors).toEqual([]);
+});
+
+test("questions sent to the site need the secret, and sending them again changes nothing", async ({ request }) => {
+  const files = readdirSync("content/units");
+  const data = JSON.parse(readFileSync(`content/units/${files[0]}`, "utf8"));
+  const send = (secret: string, body: unknown) => request.post("/api/content", { headers: { Authorization: `Bearer ${secret}` }, data: body as object });
+  expect((await send("wrong", data)).status()).toBe(401);
+  expect((await send(CRON_SECRET, { id: "broken" })).status()).toBe(400);
+  expect((await (await send(CRON_SECRET, data)).json()).changed).toBe(0);
 });

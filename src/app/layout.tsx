@@ -8,6 +8,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
   title: { default: `${site.name} : mini-test gratuit et préparation au TOEIC`, template: `%s | ${site.name}` },
+  // Not in search results before the opening: the legal pages still have gaps to fill.
+  ...(process.env.SALES_OPEN !== "true" && { robots: { index: false } }),
   description: "15 questions, 5 minutes : estime ton niveau en Reading au TOEIC, trouve tes points faibles et reçois ton plan de révision sur 30 jours.",
 };
 

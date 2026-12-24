@@ -28,7 +28,7 @@ Cherche `À COMPLÉTER` dans `src/components/Legal.tsx` et `src/app/retractation
 | `ALERT_EMAIL` | ton email, pour recevoir les erreurs |
 
 4. Relie ton domaine dans les réglages du service.
-5. Remets le dossier `content/` de l'archive ZIP dans le projet, puis charge les questions une fois, depuis ton ordinateur, avec l'adresse publique de la base : `DATABASE_URL="..." npm run content`.
+5. Remets le dossier `content/` de l'archive ZIP dans le projet, puis envoie les questions au site, en brouillon : `for f in content/*/*.json; do curl -f -X POST -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" --data-binary @$f https://ton-domaine.fr/api/content; done`
 
 `railway.json` fait le reste : compilation, mise à jour de la base, contrôle de santé. Garde **une seule instance** : la limite d'essais est en mémoire.
 
