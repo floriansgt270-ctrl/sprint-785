@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { pageHref, sendAnswer } from "@/lib/api";
 import type { AnswerResult, PlayerQuestion } from "@/lib/player-types";
 import { stopSpeaking } from "@/lib/speech";
-import { Lesson } from "../Lesson";
+import { fr, Lesson } from "../Lesson";
 import { QuestionView } from "./QuestionView";
 
 type Props = { runId: string; title: string; lesson: string[]; questions: PlayerQuestion[]; answered: Record<string, boolean>;
@@ -69,7 +69,7 @@ export function Player({ runId, title, lesson, questions, answered, resultHref }
   if (showLesson) {
     return (
       <article className="sheet">
-        <h1 className="!text-3xl">{title}</h1>
+        <h1 className="!text-3xl">{fr(title)}</h1>
         <div className="my-5"><Lesson lines={lesson} /></div>
         <button className="btn" onClick={() => toggleLesson(false)}>{started ? "Reprendre les questions" : "Commencer les questions"}</button>
       </article>
@@ -104,7 +104,7 @@ export function Player({ runId, title, lesson, questions, answered, resultHref }
   return (
     <article className="sheet">
       <div className="mb-3 flex items-baseline justify-between gap-3 text-[15px] font-semibold text-soft">
-        <h1 className="!text-[15px] !font-semibold !tracking-normal">{title}</h1>
+        <h1 className="!text-[15px] !font-semibold !tracking-normal">{fr(title)}</h1>
         <span className="flex-none">{Math.min(questions.length, count + (result ? 0 : 1))} sur {questions.length}</span>
       </div>
       <progress className="bar mb-5" value={count} max={questions.length} aria-label="Avancement de la séance" />

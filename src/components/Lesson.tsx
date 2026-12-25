@@ -19,7 +19,7 @@ export function lessonBlocks(lines: string[]): Block[] {
 }
 
 /** Keeps French signs with their word at the end of a line. */
-const fr = (text = "") => text.replace(/« /g, "«\u00a0").replace(/ ([»:;?!])/g, "\u00a0$1");
+export const fr = (text = "") => text.replace(/« /g, "«\u00a0").replace(/ ([»:;?!])/g, "\u00a0$1");
 
 export function Lesson({ lines }: { lines: string[] }) {
   return (
