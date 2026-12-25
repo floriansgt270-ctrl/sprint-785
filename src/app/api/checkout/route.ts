@@ -1,6 +1,7 @@
 import { site } from "@/config/site";
 import { createLimiter } from "@/lib/rate-limit";
 import { clientIp, isSameOrigin, readJson } from "@/lib/request";
+import { getViewer } from "@/lib/session";
 import { salesOpen } from "@/lib/sales";
 import { stripe } from "@/lib/stripe";
 import { checkoutSchema } from "@/lib/validation";
@@ -14,16 +15,16 @@ export async function POST(request: Request) {
   if (!parsed.success) return new Response(null, { status: 400 });
   if (!(await salesOpen())) return new Response(null, { status: 409 });
 
-  const { SITE_URL, INVOICE_FOOTER } = process.env;
+  const { SITE_URL } = process.env;
+  // Never two subscriptions for someone who is logged in.
+  if ((await getViewer())?.accessUntil) return Response.json({ url: `${SITE_URL}/compte` });
   const checkout = await stripe().checkout.sessions.create({
-    mode: "payment",
+    mode: "subscription",
     locale: "fr",
     line_items: [{
       quantity: 1,
-      price_data: { currency: "eur", unit_amount: site.price * 100, product_data: { name: `${site.name}, programme de 30 jours`, description: `${site.accessMonths} mois d'accès, sans abonnement` } },
+      price_data: { currency: "eur", unit_amount: site.price * 100, recurring: { interval: "month" }, product_data: { name: `${site.name}, programme de 30 jours`, description: "Abonnement mensuel sans engagement, résiliable à tout moment" } },
     }],
-    customer_creation: "always",
-    invoice_creation: { enabled: true, ...(INVOICE_FOOTER && { invoice_data: { footer: INVOICE_FOOTER } }) },
     metadata: { product: "programme", termsAcceptedAt: new Date().toISOString(), profile: JSON.stringify(parsed.data.profile ?? {}) },
     success_url: `${SITE_URL}/merci?commande={CHECKOUT_SESSION_ID}`,
     cancel_url: `${SITE_URL}/acheter`,

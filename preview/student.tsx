@@ -32,7 +32,7 @@ function data(): DashboardData {
     }),
     stats: [...stats].map(([name, list]) => ({ category: name, right: list.filter(([, ok]) => ok).length, total: list.length })),
     dueReviews: due().length, doneToday, streak,
-    pace: pace(30, today, null), examDate: null, daysToExam: null, accessUntil: frenchDate(addMonths(new Date(), 2)),
+    pace: pace(30, today, null), examDate: null, daysToExam: null, access: `Prochain paiement le ${frenchDate(addMonths(new Date(), 1))}.`,
   };
 }
 

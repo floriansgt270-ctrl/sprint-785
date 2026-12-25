@@ -80,19 +80,27 @@ model AuthSession {
   expiresAt DateTime
 }
 
-/// Kept without the person when an account is deleted (accounting records).
+/// One subscription. Kept without the person when an account is deleted (accounting records).
 model Purchase {
   id              String    @id @default(cuid())
   userId          String?
   user            User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
   stripeSessionId String    @unique
+  subscriptionId  String?   @unique
+  /// The latest payment: the one a refund in Stripe points to.
   paymentIntent   String?   @unique
+  /// Per month, in cents.
   amount          Int
   currency        String
   status          String    @default("paid")
   termsAcceptedAt DateTime
   createdAt       DateTime  @default(now())
+  /// End of the last month paid.
   accessUntil     DateTime
+  /// No renewal: the access stops at accessUntil.
+  cancelled       Boolean   @default(false)
+  /// Stripe page where the student can pay a month that was refused.
+  unpaidInvoiceUrl String?
   /// Set when the student used the online withdrawal form.
   withdrawnAt     DateTime?
 }

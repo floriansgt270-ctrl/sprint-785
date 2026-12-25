@@ -11,10 +11,10 @@ export type DashboardData = {
   pace: { days: number; perDay: number; reachable: number };
   examDate: string | null;
   daysToExam: number | null;
-  accessUntil: string;
+  access: string;
 };
 
-export function Dashboard({ units, exams, stats, dueReviews, doneToday, streak, pace, examDate, daysToExam, accessUntil }: DashboardData) {
+export function Dashboard({ units, exams, stats, dueReviews, doneToday, streak, pace, examDate, daysToExam, access }: DashboardData) {
   const done = units.filter((u) => u.done).length;
   const next = units.find((u) => !u.done);
   const finished = doneToday >= pace.perDay;
@@ -52,7 +52,7 @@ export function Dashboard({ units, exams, stats, dueReviews, doneToday, streak, 
         <p className="mt-4 text-soft">
           {examDate ? `Test le ${examDate}. ` : "Pas de date de test. "}
           {examDate && daysToExam !== null && daysToExam >= 0 && pace.reachable < units.length - done && `Avec 2 séances par jour, tu en feras ${pace.reachable} : on commence par les plus utiles pour toi. `}
-          <a className="underline" href={pageHref("compte")}>Changer la date</a>. Accès jusqu&apos;au {accessUntil}.
+          <a className="underline" href={pageHref("compte")}>Changer la date</a>. {access}
         </p>
       </section>
       {stats.length > 0 && (

@@ -8,6 +8,7 @@ import { Result } from "./Result";
 const faq = [
   ["Je passe le test dans moins de 30 jours, ça vaut le coup ?", "Oui si tu as au moins deux semaines. Tu peux faire deux séances par jour et garder les examens blancs pour la dernière semaine."],
   ["Vous garantissez un score ?", "Non. Le résultat dépend de ton niveau de départ et de ta régularité. Le mini-test te montre où travailler en priorité."],
+  ["Comment résilier ?", "En ligne, depuis le lien en bas de page, quand tu veux et sans frais. Tu gardes ton accès jusqu'à la fin du mois déjà payé, puis plus rien n'est débité."],
   ["Et si je change d'avis ?", "Tu as 14 jours après l'achat pour te rétracter, depuis le lien en bas de page. Tu es remboursé en totalité."],
   ["Comment se passe le Listening ?", "Les dialogues sont lus par les voix anglaises de ton téléphone ou de ton ordinateur. Utilise Safari ou Chrome, et des écouteurs si tu peux."],
   ["Pourquoi 785 ?", "C'est le score total Listening et Reading qui correspond au niveau B2, demandé par de nombreuses écoles. Vérifie toujours le score exact exigé par la tienne."],
@@ -19,7 +20,7 @@ export function Landing({ open }: { open: boolean }) {
     <>
       <a href="#offre" className="block bg-navy px-4 py-2.5 text-center text-[15px] text-white">
         {site.promo}{" "}
-        <b>Le programme complet à {site.price} €</b>
+        <b>Le programme complet à {site.price} € par mois</b>
       </a>
       <header className="border-b border-line bg-surface px-[max(5vw,16px)] py-2.5">
         <div className="in flex items-center justify-between gap-3">
@@ -71,9 +72,9 @@ export function Landing({ open }: { open: boolean }) {
             <div>
               <h2>{site.offerTitle}</h2>
               <p className="mt-3">{site.offerIntro}</p>
-              <p className="my-3.5 text-[clamp(56px,8vw,80px)] font-bold leading-none tracking-[-0.05em]">{site.price} €</p>
-              <p className="mb-3 inline-block rounded-md bg-white px-2.5 py-1 text-[15px] font-semibold text-[#12213a]">Un seul paiement, sans abonnement</p>
-              <p>{site.accessMonths} mois d&apos;accès à tout le programme.<br />Rien à résilier, 14 jours pour changer d&apos;avis.</p>
+              <p className="my-3.5 text-[clamp(56px,8vw,80px)] font-bold leading-none tracking-[-0.05em]">{site.price} €<span className="ml-2 text-2xl tracking-normal">par mois</span></p>
+              <p className="mb-3 inline-block rounded-md bg-white px-2.5 py-1 text-[15px] font-semibold text-[#12213a]">Abonnement mensuel, sans engagement</p>
+              <p>Accès à tout le programme tant que tu es abonné.<br />Tu résilies en ligne quand tu veux. 14 jours pour changer d&apos;avis.</p>
             </div>
             <div className="sheet">
               <h3>Dans le programme</h3>

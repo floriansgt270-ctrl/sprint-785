@@ -38,7 +38,7 @@ export async function endSession() {
   jar.delete(COOKIE);
 }
 
-/** The logged-in student, with the end of their paid access (null when there is none left). */
+/** The logged-in student, with their latest subscription and the end of their paid access (null when there is none left). */
 export const getViewer = cache(async () => {
   const value = (await cookies()).get(COOKIE)?.value;
   if (!value) return null;
@@ -48,8 +48,8 @@ export const getViewer = cache(async () => {
   });
   if (!session || session.expiresAt < new Date()) return null;
   const { purchases, ...user } = session.user;
-  const until = purchases[0]?.accessUntil ?? null;
-  return { user, accessUntil: until && until > new Date() ? until : null };
+  const purchase = purchases[0] ?? null;
+  return { user, purchase, accessUntil: purchase && purchase.accessUntil > new Date() ? purchase.accessUntil : null };
 });
 
 export async function requireUser() {
@@ -59,5 +59,5 @@ export async function requireUser() {
 export async function requireAccess() {
   const viewer = await requireUser();
   if (!viewer.accessUntil) redirect("/compte");
-  return { user: viewer.user, accessUntil: viewer.accessUntil };
+  return { user: viewer.user, accessUntil: viewer.accessUntil, cancelled: Boolean(viewer.purchase?.cancelled) };
 }

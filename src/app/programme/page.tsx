@@ -13,7 +13,7 @@ import { saveGoal } from "../compte/actions";
 export const metadata: Metadata = { title: "Ton programme", robots: { index: false } };
 
 export default async function Page() {
-  const { user, accessUntil } = await requireAccess();
+  const { user, accessUntil, cancelled } = await requireAccess();
   const now = new Date();
   const today = parisDay(now);
 
@@ -69,7 +69,7 @@ export default async function Page() {
     pace: pace(remaining + doneToday, today, examDate),
     examDate: user.examDate && frenchDate(user.examDate),
     daysToExam: user.examDate && daysBetween(today, user.examDate),
-    accessUntil: frenchDate(accessUntil),
+    access: `${cancelled ? "Accès jusqu'au" : "Prochain paiement le"} ${frenchDate(accessUntil)}.`,
   };
   return <Shell wide><Dashboard {...data} /></Shell>;
 }

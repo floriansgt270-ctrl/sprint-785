@@ -39,7 +39,7 @@ export function sendLaunch(to: string, token: string) {
   const links = leadLinks(token);
   return sendEmail({
     to, unsubscribeUrl: links.oneClick, subject: `${site.name} est ouvert`,
-    text: `Le programme de 30 jours est ouvert, à ${site.price} €, en un seul paiement.\n\nPour commencer :\n${url("/#offre")}\n\nTu reçois cet email parce que tu l'as demandé. Pour supprimer ton adresse :\n${links.page}`,
+    text: `Le programme de 30 jours est ouvert, à ${site.price} € par mois, sans engagement : tu résilies quand tu veux.\n\nPour commencer :\n${url("/#offre")}\n\nTu reçois cet email parce que tu l'as demandé. Pour supprimer ton adresse :\n${links.page}`,
   });
 }
 
@@ -49,7 +49,7 @@ export const sendLogin = (to: string, link: string) =>
 export const sendWelcome = (to: string, link: string, amount: string, accessUntil: Date) =>
   sendEmail({
     to, subject: `Bienvenue dans ${site.name}`,
-    text: `Ton paiement de ${amount} est confirmé. Tu as accès au programme jusqu'au ${frenchDate(accessUntil)}.\n\nPour commencer, ouvre ce lien (valable 24 heures, une seule fois) :\n${link}\n\nEnsuite, connecte-toi quand tu veux avec ton email ici :\n${url("/connexion")}\n\nTu peux changer d'avis pendant 14 jours et être remboursé, depuis ton compte :\n${url("/compte")}\n\nConditions de vente :\n${url("/cgv")}`,
+    text: `Ton paiement de ${amount} est confirmé et ton abonnement a commencé. Il coûte ${amount} par mois, sans engagement. Prochain paiement : le ${frenchDate(accessUntil)}.\n\nPour commencer, ouvre ce lien (valable 24 heures, une seule fois) :\n${link}\n\nEnsuite, connecte-toi quand tu veux avec ton email ici :\n${url("/connexion")}\n\nPour résilier, quand tu veux :\n${url("/resiliation")}\n\nTu peux aussi changer d'avis pendant 14 jours et être remboursé :\n${url("/retractation")}\n\nConditions de vente :\n${url("/cgv")}`,
   });
 
 export const reminderToken = (userId: string) => `${userId}.${sign("reminders-off", userId)}`;
@@ -60,10 +60,16 @@ export function sendReminder(to: string, userId: string) {
 }
 
 export const sendAccessEnding = (to: string, accessUntil: Date) =>
-  sendEmail({ to, subject: `Ton accès à ${site.name} se termine bientôt`, text: `Ton accès se termine le ${frenchDate(accessUntil)}. Rien ne sera débité : il n'y a pas d'abonnement.\n\nProfites-en pour finir tes séances :\n${url("/programme")}` });
+  sendEmail({ to, subject: `Ton accès à ${site.name} se termine bientôt`, text: `Ton accès se termine le ${frenchDate(accessUntil)}. Ton abonnement est résilié : rien ne sera plus débité.\n\nProfites-en pour finir tes séances :\n${url("/programme")}` });
+
+export const sendCancelled = (to: string, accessUntil: Date | null) =>
+  sendEmail({ to, subject: "Ton abonnement est résilié", text: `Ton abonnement à ${site.name} est résilié. Rien ne sera plus débité.\n\n${accessUntil ? `Tu gardes ton accès jusqu'au ${frenchDate(accessUntil)}. Tu as changé d'avis ? Tu peux reprendre ton abonnement avant cette date :\n${url("/resiliation")}` : "Ton accès au programme est fermé."}` });
+
+export const sendPaymentFailed = (to: string, invoiceUrl: string) =>
+  sendEmail({ to, subject: `Ton paiement pour ${site.name} n'est pas passé`, text: `Ta banque a refusé le paiement de ce mois. Ton accès est en pause jusqu'au paiement.\n\nPour payer, avec la même carte ou une autre :\n${invoiceUrl}\n\nTu préfères arrêter ? Résilie ici :\n${url("/resiliation")}` });
 
 export const sendWithdrawal = (to: string, amount: string, at: Date) =>
   sendEmail({
     to, subject: "Ta rétractation est bien reçue",
-    text: `On a reçu ta rétractation du programme ${site.name} le ${at.toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}.\n\nTon paiement de ${amount} est remboursé sur le moyen de paiement utilisé. Selon ta banque, il peut mettre quelques jours à apparaître. Ton accès au programme est fermé.`,
+    text: `On a reçu ta rétractation du programme ${site.name} le ${at.toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}.\n\nTon paiement de ${amount} est remboursé sur le moyen de paiement utilisé. Selon ta banque, il peut mettre quelques jours à apparaître. Ton abonnement est arrêté et ton accès au programme est fermé.`,
   });

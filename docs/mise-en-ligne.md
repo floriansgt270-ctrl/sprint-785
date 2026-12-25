@@ -47,10 +47,10 @@ Les 1 160 questions ont été écrites par une IA. Elles restent des brouillons 
 ## 5. Paiement en mode test (Stripe)
 
 1. Prends les clés de test (`sk_test_...`) et ajoute `STRIPE_SECRET_KEY`.
-2. Crée un webhook vers `https://ton-domaine.fr/api/stripe/webhook` avec ces trois événements : `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`. Ajoute son secret dans `STRIPE_WEBHOOK_SECRET`.
-3. Ajoute `INVOICE_FOOTER` : la mention de TVA donnée par ton comptable.
+2. Crée un webhook vers `https://ton-domaine.fr/api/stripe/webhook` avec ces sept événements : `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded`. Ajoute son secret dans `STRIPE_WEBHOOK_SECRET`.
+3. Dans Stripe, réglages des factures : mets en pied de page par défaut la mention de TVA donnée par ton comptable. Dans les réglages des abonnements, choisis d'annuler l'abonnement si tous les essais de paiement échouent.
 4. Mets `SALES_OPEN` à `true` et achète avec la carte de test `4242 4242 4242 4242`.
-5. Vérifie : email reçu, connexion, séance, facture, rétractation, remboursement visible dans Stripe.
+5. Vérifie : email reçu, connexion, séance, facture, résiliation, rétractation, remboursement visible dans Stripe.
 
 ## 6. Tâche de chaque jour
 
@@ -74,6 +74,7 @@ Remplace alors les clés de test par les clés réelles, avec un nouveau webhook
 ## En cas de problème
 
 - **Le site est cassé après une mise à jour** : dans Railway, onglet Deployments, reviens à la version d'avant.
-- **Arrêter les ventes tout de suite** : mets `SALES_OPEN` à vide. Les élèves gardent leur accès.
+- **Arrêter les ventes tout de suite** : mets `SALES_OPEN` à vide. Les élèves gardent leur accès et leur abonnement continue.
 - **Un client a payé sans accès** : dans Stripe, ouvre le webhook et renvoie l'événement. Le même événement ne compte jamais deux fois.
-- **« À REMBOURSER À LA MAIN » dans l'admin** : la rétractation est enregistrée mais Stripe a refusé. Rembourse depuis Stripe.
+- **« À REMBOURSER À LA MAIN » dans l'admin** : la rétractation est enregistrée mais Stripe a refusé. Vérifie que l'abonnement est annulé et rembourse depuis Stripe.
+- **Un élève ne peut pas résilier en ligne** : tu reçois un email. Résilie son abonnement depuis Stripe.

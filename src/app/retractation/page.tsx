@@ -21,7 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
       <main className="band"><div className="sheet mx-auto grid max-w-lg gap-4">
         <h1 className="!text-3xl">Se rétracter</h1>
         {etat === "fait" && <p role="status" className="rounded-lg bg-tint p-4">Ta rétractation est enregistrée. Un email te la confirme, et ton paiement est remboursé sur le même moyen de paiement.</p>}
-        <p>Tu as {WITHDRAWAL_DAYS} jours après ton achat pour changer d&apos;avis, sans donner de raison. Tu es remboursé en totalité et ton accès est fermé.</p>
+        <p>Tu as {WITHDRAWAL_DAYS} jours après le début de ton abonnement pour changer d&apos;avis, sans donner de raison. Tu es remboursé en totalité ton abonnement s&apos;arrête et ton accès est fermé.</p>
         {!viewer ? <p><a className="btn" href="/connexion">Me connecter pour me rétracter</a><small className="mt-3 block">Tu peux aussi écrire à {legal.email}.</small></p>
           : open.length === 0 ? <p>Aucun achat ne peut être annulé ici.</p>
           : open.map((p) => (

@@ -52,6 +52,11 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     ["Ventes ouvertes", SALES_OPEN === "true", "À faire en dernier : mets SALES_OPEN à true dans Railway."],
   ];
   const paid = purchases.filter((p) => p.status === "paid");
+  const now = new Date();
+  const running = paid.filter((p) => !p.cancelled && p.accessUntil > now);
+  const state = (p: (typeof purchases)[number]) =>
+    p.status === "refunded" ? "Remboursé" : p.status === "refund_failed" ? "À REMBOURSER À LA MAIN"
+    : p.unpaidInvoiceUrl ? "Paiement refusé" : p.accessUntil <= now ? "Terminé" : p.cancelled ? "Résilié, accès encore ouvert" : "En cours";
   const waiting = leads.filter((l) => !l.notifiedAt).length;
   const total = (e: EventName) => (e === "Lead" ? leads.length : e === "Purchase" ? paid.length : (totals.find((t) => t.event === e)?._sum.count ?? 0));
   const ads = new Map<string, Record<EventName, number>>();
@@ -70,7 +75,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       <section className="sheet grid gap-3">
         <h2>Ouverture</h2>
         <p>Ventes : <b>{open ? "ouvertes" : "fermées"}</b>. Questions à relire : <b>{drafts}</b>. <a className="underline" href="/admin/contenu">Relire le contenu</a></p>
-        <p>Encaissé, hors remboursements : <b>{euros(paid.reduce((n, p) => n + p.amount, 0))}</b></p>
+        <p>Abonnements en cours : <b>{running.length}</b>, soit <b>{euros(running.reduce((n, p) => n + p.amount, 0))}</b> par mois. Le total encaissé est dans Stripe.</p>
         <ul className="grid gap-2">{steps.map(([name, done, todo]) => (
           <li key={name}><b>{done ? "Fait" : "À faire"} : {name}.</b>{!done && ` ${todo}`}</li>
         ))}</ul>
@@ -111,10 +116,10 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       <section>
         <h2 className="mb-4">Ventes</h2>
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tableau : Ventes"><table className="table">
-          <thead><tr><th scope="col">Email</th><th scope="col">Date</th><th scope="col">Montant</th><th scope="col">État</th></tr></thead>
+          <thead><tr><th scope="col">Email</th><th scope="col">Date</th><th scope="col">Par mois</th><th scope="col">État</th></tr></thead>
           <tbody>{purchases.map((p) => (
             <tr key={p.id}><td>{p.user?.email ?? "Compte supprimé"}</td><td>{p.createdAt.toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}</td><td>{euros(p.amount)}</td>
-              <td>{({ paid: "Payée", refunded: "Remboursée", refund_failed: "À REMBOURSER À LA MAIN" } as Record<string, string>)[p.status]}</td></tr>
+              <td>{state(p)}</td></tr>
           ))}</tbody>
         </table></div>
       </section>

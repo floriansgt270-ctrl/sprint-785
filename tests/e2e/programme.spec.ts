@@ -28,10 +28,19 @@ async function webhook(event: object, secret = WEBHOOK_SECRET) {
 const paidEvent = (id: string, email: string, more: object = {}) => ({
   id: `evt_${id}`, object: "event", type: "checkout.session.completed",
   data: { object: {
-    id: `cs_${id}`, object: "checkout.session", payment_status: "paid", amount_total: 1900, currency: "eur", payment_intent: `pi_${id}`,
+    id: `cs_${id}`, object: "checkout.session", payment_status: "paid", amount_total: 1900, currency: "eur", subscription: `sub_${id}`,
     customer_details: { email }, metadata: { product: "programme", profile: '{"reading":1,"verbs":0,"forms":0,"linkers":0,"vocabulary":0}' }, ...more,
   } },
 });
+
+type Call = { method: string; url: string; params: Record<string, string> };
+const stripeCalls = async () => (await (await fetch("http://localhost:4242/calls")).json()) as Call[];
+/** Changes a subscription at the stand-in, then announces it as Stripe would. */
+async function subscriptionBecomes(id: string, changes: object, type = "customer.subscription.updated", object: object = { id }) {
+  await fetch(`http://localhost:4242/test/subscriptions/${id}`, { method: "POST", body: JSON.stringify(changes) });
+  expect(await webhook({ id: `evt_${type}_${Math.random()}`, object: "event", type, data: { object } })).toBe(200);
+}
+const period = (start: number, end: number) => ({ data: [{ id: "si_test", current_period_start: Math.floor(Date.now() / 1000) + start * 86400, current_period_end: Math.floor(Date.now() / 1000) + end * 86400 }] });
 
 async function logInAs(target: Page, email: string) {
   await target.goto("/connexion");
@@ -136,15 +145,14 @@ test("the free test, then the order: the server sets the price", async () => {
   await expect(page).toHaveURL(/acheter$/);
   await expectAccessible(page);
   await expectFits(page);
-  const pay = page.getByRole("button", { name: "Commander et payer 19 €" });
+  const pay = page.getByRole("button", { name: "Commander et payer 19 € par mois" });
   await pay.click();
   await expect(page).toHaveURL(/acheter$/); // the terms are required
   await page.getByLabel(/J'accepte les conditions/).check();
   await pay.click();
   await expect(page.getByText("Stripe stand-in")).toBeVisible();
-  const calls = (await (await fetch("http://localhost:4242/calls")).json()) as { url: string; params: Record<string, string> }[];
-  const { params } = calls.findLast((c) => c.url === "/v1/checkout/sessions")!;
-  expect(params).toMatchObject({ mode: "payment", "line_items[0][price_data][unit_amount]": "1900", "line_items[0][price_data][currency]": "eur" });
+  const { params } = (await stripeCalls()).findLast((c) => c.url === "/v1/checkout/sessions")!;
+  expect(params).toMatchObject({ mode: "subscription", "line_items[0][price_data][recurring][interval]": "month", "line_items[0][price_data][unit_amount]": "1900", "line_items[0][price_data][currency]": "eur" });
   expect(JSON.parse(params["metadata[profile]"]!)).toEqual({ reading: 1, verbs: 0, forms: 0, linkers: 0, vocabulary: 0 });
 });
 
@@ -345,7 +353,7 @@ test("every student page fits a phone in dark mode and a computer", async () => 
   for (const [colorScheme, viewport] of [["dark", { width: 360, height: 740 }], ["light", { width: 1280, height: 800 }]] as const) {
     await page.emulateMedia({ colorScheme });
     await page.setViewportSize(viewport);
-    for (const path of ["/", "/acheter", "/programme", "/programme/seance/reading-1", "/programme/examen/exam-1", "/programme/examen/exam-2", "/compte", "/retractation", "/admin", "/admin/contenu"]) {
+    for (const path of ["/", "/acheter", "/programme", "/programme/seance/reading-1", "/programme/examen/exam-1", "/programme/examen/exam-2", "/compte", "/retractation", "/resiliation", "/admin", "/admin/contenu"]) {
       await page.goto(path);
       await expectAccessible(page);
       await expectFits(page);
@@ -364,12 +372,14 @@ test("reminders: once a day, and one click stops them", async ({ request }) => {
   expect(await (await cron(CRON_SECRET)).json()).toEqual({ reminders: 0, endings: 0 });
   expect(emails(student).at(-1)!.subject).toContain("séance");
   await sql(`update "Purchase" set "accessUntil" = now() + interval '3 days'`);
+  expect(await (await cron(CRON_SECRET)).json()).toEqual({ reminders: 0, endings: 0 }); // it renews
+  await sql(`update "Purchase" set cancelled = true`);
   expect(await (await cron(CRON_SECRET)).json()).toEqual({ reminders: 0, endings: 1 });
   expect((await request.post("/api/reminders?token=x.y")).status()).toBe(400);
 });
 
 test("the legal pages are complete, and old addresses and accounts are deleted, not the sales", async ({ request }) => {
-  for (const path of ["mentions-legales", "confidentialite", "cgv", "cookies", "retractation"]) {
+  for (const path of ["mentions-legales", "confidentialite", "cgv", "cookies", "retractation", "resiliation"]) {
     const html = await (await request.get(`/${path}`)).text();
     expect(html).not.toContain("À COMPLÉTER");
     if (path === "cgv") expect(html).toContain("Test GUARANTEE");
@@ -389,6 +399,61 @@ test("the legal pages are complete, and old addresses and accounts are deleted, 
     await sql(`delete from "User" where id in ('old', 'back')`);
     await sql(`delete from "Lead" where id in ('old', 'new')`);
   }
+});
+
+test("cancelling takes two clicks, keeps the paid month, and can be taken back", async () => {
+  await sql(`update "Purchase" set cancelled = false, "accessUntil" = now() + interval '20 days'`);
+  await page.goto("/acheter");
+  await expect(page.getByText("Tu es déjà abonné")).toBeVisible();
+  await page.goto("/compte");
+  await expect(page.getByText("Prochain paiement le")).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: "Résilier mon abonnement" }).click();
+  await page.locator("summary", { hasText: "Résilier mon abonnement" }).click();
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Confirmer la résiliation" }).click();
+  await expect(page.getByText("Ton abonnement est résilié")).toBeVisible();
+  await expectAccessible(page);
+  await expectFits(page);
+  expect((await stripeCalls()).at(-1)).toMatchObject({ url: `/v1/subscriptions/sub_${run}`, params: { cancel_at_period_end: "true" } });
+  expect(emails(student).at(-1)!.subject).toContain("résilié");
+  await page.goto("/programme");
+  await expect(page.getByText("Accès jusqu'au")).toBeVisible();
+
+  await page.goto("/resiliation");
+  await page.getByRole("button", { name: /Reprendre mon abonnement/ }).click();
+  await expect(page.getByText("Ton abonnement continue")).toBeVisible();
+  expect(await sql(`select cancelled from "Purchase"`)).toEqual([{ cancelled: false }]);
+
+  // When Stripe does not answer, the student is told and the owner too; the account is not deleted either.
+  await subscriptionBecomes(`sub_${run}`, { down: true });
+  await page.locator("summary", { hasText: "Résilier mon abonnement" }).click();
+  await page.getByRole("button", { name: "Confirmer la résiliation" }).click();
+  await expect(page.getByText("n'a pas pu être enregistrée")).toBeVisible();
+  expect(emails("owner@example.com").at(-1)!.subject).toContain("Résiliation");
+  await page.goto("/compte");
+  await page.getByText("Supprimer mon compte").first().click();
+  await page.getByLabel("Je veux supprimer mon compte.").check();
+  await page.getByRole("button", { name: "Supprimer mon compte" }).click();
+  await expect(page.getByText("rien n'a été supprimé")).toBeVisible();
+});
+
+test("a new month: refused, the access pauses; paid, it opens again", async () => {
+  const id = `sub_${run}`;
+  const invoice = { parent: { subscription_details: { subscription: id } }, billing_reason: "subscription_cycle", hosted_invoice_url: "http://localhost:4242/invoice" };
+  await subscriptionBecomes(id, { status: "past_due", unpaid: true, items: period(-1, 29) }, "invoice.payment_failed", invoice);
+  expect(emails(student).at(-1)!.text).toContain("http://localhost:4242/invoice");
+  await page.goto("/programme");
+  await expect(page).toHaveURL(/compte$/);
+  await expect(page.getByRole("link", { name: "Payer ce mois" })).toHaveAttribute("href", "http://localhost:4242/invoice");
+  await expectAccessible(page);
+
+  await subscriptionBecomes(id, { items: period(-1, 29) }, "invoice.paid", invoice);
+  await page.goto("/programme");
+  await expect(page.getByText("Prochain paiement le")).toBeVisible();
+  expect(await sql(`select "unpaidInvoiceUrl" url, ("accessUntil" > now() + interval '28 days') open from "Purchase"`)).toEqual([{ url: null, open: true }]);
+
+  // An unknown subscription, from another product for instance, changes nothing.
+  await subscriptionBecomes("sub_unknown", {});
 });
 
 test("the end of the access closes the programme but not the account", async () => {
@@ -424,6 +489,7 @@ test("goal, export, login, and refund in Stripe", async ({ browser }) => {
   await other.reload();
   await expect(other.getByRole("heading", { name: "Quand passes-tu le TOEIC ?" })).toBeVisible();
   await refund(true, "full");
+  expect((await stripeCalls()).filter((c) => c.method === "DELETE" && c.url === `/v1/subscriptions/sub_f${run}`)).toHaveLength(1);
   await other.goto("/programme");
   await expect(other).toHaveURL(/compte$/);
   // Unknown address: same message, no email.
@@ -442,7 +508,8 @@ test("withdrawal in two clicks, refunded and confirmed by email", async ({ brows
   await expectAccessible(page);
   await page.getByRole("button", { name: "Confirmer la rétractation" }).click();
   await expect(page.getByText("Ta rétractation est enregistrée")).toBeVisible();
-  const calls = (await (await fetch("http://localhost:4242/calls")).json()) as { url: string; params: Record<string, string> }[];
+  const calls = await stripeCalls();
+  expect(calls.filter((c) => c.method === "DELETE" && c.url === `/v1/subscriptions/sub_${run}`)).toHaveLength(1);
   expect(calls.filter((c) => c.url === "/v1/refunds" && c.params.payment_intent === `pi_${run}`)).toHaveLength(1);
   expect(emails(student).at(-1)!.subject).toContain("rétractation");
   await page.goto("/programme");
@@ -450,7 +517,7 @@ test("withdrawal in two clicks, refunded and confirmed by email", async ({ brows
 
   // When Stripe refuses, the declaration still counts and the owner is told.
   const third = `third-${run}@example.com`;
-  await webhook(paidEvent(`t${run}`, third, { payment_intent: "pi_broken" }));
+  await webhook(paidEvent(`t${run}`, third, { subscription: "sub_broken" }));
   const other = await (await browser.newContext({ baseURL: "http://localhost:3001" })).newPage();
   await logInAs(other, third);
   await other.goto("/retractation");

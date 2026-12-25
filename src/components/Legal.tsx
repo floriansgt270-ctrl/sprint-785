@@ -55,16 +55,19 @@ export const legalPages: Record<"mentions-legales" | "confidentialite" | "cookie
     title: "Conditions générales de vente",
     body: (
       <>
-        <p>Version du 24 décembre 2026. Vendeur : {legal.name}, entrepreneur individuel, {legal.address}, SIRET {legal.siret}, {legal.email}.</p>
+        <p>Version du 25 décembre 2026. Vendeur : {legal.name}, entrepreneur individuel, {legal.address}, SIRET {legal.siret}, {legal.email}.</p>
         <h2>Le programme</h2>
         <p>{site.name} est un programme en ligne de préparation au test TOEIC® Listening and Reading : 30 séances, 4 examens blancs, corrections en français. Il ne comprend pas l&apos;inscription au test officiel. Aucun score n&apos;est garanti.</p>
         <p>Il faut un accès à internet, un navigateur récent (Safari, Chrome, Firefox ou Edge) et, pour le Listening, un appareil qui peut lire l&apos;anglais à voix haute.</p>
         <h2>Prix et paiement</h2>
-        <p>Le prix en euros est affiché avant la commande. Il est de {site.price} €. TVA : {legal.vat}. Le paiement se fait en une fois, par Stripe. Il n&apos;y a pas d&apos;abonnement. Une facture est envoyée ou mise à disposition par Stripe.</p>
+        <p>Le prix en euros est affiché avant la commande. Il est de {site.price} € par mois. TVA : {legal.vat}. C&apos;est un abonnement mensuel sans engagement et sans durée fixée. Le premier mois est payé à la commande, puis le même montant est débité chaque mois à la même date, par Stripe, jusqu&apos;à la résiliation. Une facture est envoyée ou mise à disposition par Stripe.</p>
+        <p>Si un paiement est refusé, l&apos;accès est mis en pause jusqu&apos;au paiement. Un email te donne le lien pour payer.</p>
         <h2>Accès</h2>
-        <p>L&apos;accès s&apos;ouvre dès la confirmation du paiement et dure {site.accessMonths} mois. Il est personnel.</p>
+        <p>L&apos;accès s&apos;ouvre dès la confirmation du paiement et dure tant que l&apos;abonnement est payé. Il est personnel.</p>
+        <h2>Résiliation</h2>
+        <p>Tu peux résilier à tout moment, sans frais et sans donner de raison, sur la page <a href={pageHref("resiliation")}>Résilier mon abonnement</a> ou en écrivant à {legal.email}. Un email te confirme la résiliation. Rien n&apos;est plus débité, et tu gardes ton accès jusqu&apos;à la fin du mois déjà payé. Ce mois n&apos;est pas remboursé, sauf en cas de rétractation.</p>
         <h2>Droit de rétractation</h2>
-        <p>Tu as 14 jours à partir de l&apos;achat pour te rétracter, sans donner de raison, même si tu as commencé. Utilise la page <a href={pageHref("retractation")}>Se rétracter</a>, ou écris à {legal.email}. Tu es remboursé de la totalité, sur le même moyen de paiement, au plus tard 14 jours après ta demande. Ton accès est alors fermé.</p>
+        <p>Tu as 14 jours à partir de la commande de ton abonnement pour te rétracter, sans donner de raison, même si tu as commencé. Utilise la page <a href={pageHref("retractation")}>Se rétracter</a>, ou écris à {legal.email}. Tu es remboursé de la totalité, sur le même moyen de paiement, au plus tard 14 jours après ta demande. Ton abonnement est arrêté et ton accès est fermé.</p>
         <p>Modèle de demande : « Je vous notifie ma rétractation du contrat portant sur le programme {site.name}, commandé le [date]. Nom, adresse, date. »</p>
         <h2>Garantie légale de conformité</h2>
         <p>Si le programme ne marche pas comme prévu pendant ton accès, tu peux demander gratuitement sa mise en conformité. Si ce n&apos;est pas possible, tu peux demander une réduction du prix ou un remboursement.</p>

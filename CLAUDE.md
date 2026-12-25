@@ -1,6 +1,6 @@
 # Sprint 785
 
-30-day TOEIC preparation. The owner works alone, with a small budget. Reply in simple French; code, names and commits are in English.
+30-day TOEIC preparation, sold as a monthly subscription. The owner works alone, with a small budget. Reply in simple French; code, names and commits are in English.
 
 ## Rules
 - Work phase by phase; stop at the end of each phase and wait for the owner's agreement.
@@ -16,7 +16,7 @@
 
 ## Decisions
 - Product name, prices and seasonal copy: `src/config/site.ts`.
-- Price: 19 €, fixed, one payment (`site.price`, decided by the owner on 2026-12-24). They asked for a crossed-out 39 €: not done, because 39 € was never charged and a false former price is a misleading practice in France.
+- Price: 19 € per month, subscription without commitment (`site.price`, decided by the owner on 2026-12-25; it replaces the single payment of 2026-12-24). They asked for a crossed-out 39 €: not done, because 39 € was never charged and a false former price is a misleading practice in France.
 - Measurement: anonymous daily totals for everyone, without identifier or UTM. Per-ad detail and the Meta Pixel only after consent (the CNIL exemption excludes UTM).
 - Unsubscribing deletes the lead.
 - Access opens only from the Stripe webhook (`src/lib/purchase.ts`): signed, and each event is recorded with its effects in one transaction.
@@ -24,6 +24,8 @@
 - Login by email link, no password. The link opens a page with a button, because mail scanners open links.
 - Answers and explanations of a question leave the server only after the student has answered (or finished the exam).
 - The exam clock is the server's. Listening uses the device's English voices; set `audioUrl` to use recordings instead.
+- Subscription state is always read again from Stripe when an event arrives (`readSubscription`), never taken from the event: events can come late or in any order. An unpaid month closes the access until it is paid.
+- Cancelling (`/resiliation`) keeps the month already paid and can be taken back. Deleting the account stops the subscription first.
 - 14-day withdrawal without waiver, refunded automatically (`/retractation`).
 - Unanswered questions are shown as "pas eu le temps" and never make a weak point. The score formula still counts them as wrong.
 - Prisma stays on 7.x: the stable client for 8 was not released when the project started. `npm audit` reports issues in the Prisma command-line tool's dependencies; review at each upgrade.

@@ -36,8 +36,8 @@ export async function POST(request: Request) {
     if (user.reminders && !examPassed && !(last && parisDay(last).getTime() === today.getTime())) {
       reminders += await once(`reminder:${user.id}:${day}`, user.id, () => sendReminder(user.email, user.id));
     }
-    if (purchase.accessUntil < addDays(now, 7)) {
-      endings += await once(`ending:${purchase.id}`, user.id, () => sendAccessEnding(user.email, purchase.accessUntil));
+    if (purchase.cancelled && purchase.accessUntil < addDays(now, 7)) {
+      endings += await once(`ending:${purchase.id}:${purchase.accessUntil.toISOString().slice(0, 10)}`, user.id, () => sendAccessEnding(user.email, purchase.accessUntil));
     }
   }
   await Promise.all([

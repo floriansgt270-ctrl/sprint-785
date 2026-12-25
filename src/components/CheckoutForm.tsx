@@ -24,7 +24,7 @@ export function CheckoutForm({ price }: { price: number }) {
       </label>
       {status === "closed" && <p role="alert">Les ventes ne sont pas ouvertes pour le moment. Rien n&apos;a été débité.</p>}
       {status === "error" && <p role="alert">Le paiement n&apos;a pas pu s&apos;ouvrir. Rien n&apos;a été débité. Réessaie dans un instant.</p>}
-      <button className="btn w-full text-[17px]" disabled={status === "sending"}>{status === "sending" ? "Ouverture du paiement…" : `Commander et payer ${price} €`}</button>
+      <button className="btn w-full text-[17px]" disabled={status === "sending"}>{status === "sending" ? "Ouverture du paiement…" : `Commander et payer ${price} € par mois`}</button>
       <small>{quiz.done ? "Ton programme commencera par les points faibles de ton mini-test. " : "Astuce : fais d'abord le mini-test gratuit, ton programme commencera par tes points faibles. "}Paiement sur la page sécurisée de Stripe.</small>
     </form>
   );
