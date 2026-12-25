@@ -30,6 +30,9 @@
 - Unanswered questions are shown as "pas eu le temps" and never make a weak point. The score formula still counts them as wrong.
 - Prisma stays on 7.x: the stable client for 8 was not released when the project started. `npm audit` reports issues in the Prisma command-line tool's dependencies; review at each upgrade.
 - The rate limiter lives in memory: one server instance only.
+- Three levels of 30 sessions (basics, intermediate, advanced), decided by the owner on 2026-12-25; built one level at a time, deployed only at the end with their agreement. The first 30 sessions are the intermediate level. A level is offered once its 30 sessions are published (`src/lib/content.ts`).
+- The placement test and the end-of-level tests are in `content/tests/`. Their mistakes never come back as reviews. A question of the end-of-level test is named after its session: `check-2-verbs-1`.
+- Lessons are plain lines with a sign in front (`src/components/Lesson.tsx`). A changed lesson puts its session back to draft.
 - `content/` (paid questions and answers) is ignored by git while the repository is public. Never commit it there.
 - Legal pages are drafts, to be reviewed by a professional. The seller's details come from `LEGAL_*` variables (`src/config/legal.ts`), never from the code: the repository is public. Sales stay closed while one is empty, except `LEGAL_MEDIATOR`: the owner chose on 2026-12-25 to open without a mediator, knowing it is required by law. The pages then name none; never invent one.
 - The daily job deletes leads after 12 months and accounts 12 months after their last access.

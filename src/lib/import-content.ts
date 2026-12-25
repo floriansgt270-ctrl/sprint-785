@@ -2,10 +2,12 @@ import type { z } from "zod";
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { moduleSchema } from "@/lib/content-schema";
 
-/** Safe to run again: questions edited in the admin page are kept, and a question whose text changed goes back to draft. */
+/** Safe to run again: questions edited in the admin page are kept. A changed question goes back to draft, and so does the whole session when its lesson changed. */
 export async function importModule(db: PrismaClient, { questions, stimuli, ...mod }: z.output<typeof moduleSchema>) {
   let changed = 0, kept = 0;
   await db.$transaction(async (tx) => {
+    const old = await tx.module.findUnique({ where: { id: mod.id }, select: { lesson: true } });
+    if (old && JSON.stringify(old.lesson) !== JSON.stringify(mod.lesson)) await tx.question.updateMany({ where: { moduleId: mod.id }, data: { status: "draft" } });
     await tx.module.upsert({ where: { id: mod.id }, create: mod, update: mod });
     const existing = new Map((await tx.question.findMany({ where: { moduleId: mod.id } })).map((q) => [q.id, q]));
     const edited = new Set([...existing.values()].filter((q) => q.editedAt).map((q) => q.stimulusId));

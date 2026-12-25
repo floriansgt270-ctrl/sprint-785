@@ -2,6 +2,10 @@ import { pageHref } from "@/lib/api";
 import { programmeCategories, type ProgrammeCategory } from "@/lib/schedule";
 
 export type DashboardData = {
+  /** Null while there is only one level. */
+  level: string | null;
+  /** Every session is done: the end-of-level test is open. */
+  checkReady: boolean;
   units: { id: string; title: string; category: string | null; done: boolean; started: boolean }[];
   exams: { id: string; title: string; status: "new" | "running" | "done"; range: string | null }[];
   stats: { category: string; right: number; total: number }[];
@@ -14,7 +18,7 @@ export type DashboardData = {
   access: string;
 };
 
-export function Dashboard({ units, exams, stats, dueReviews, doneToday, streak, pace, examDate, daysToExam, access }: DashboardData) {
+export function Dashboard({ level, checkReady, units, exams, stats, dueReviews, doneToday, streak, pace, examDate, daysToExam, access }: DashboardData) {
   const done = units.filter((u) => u.done).length;
   const next = units.find((u) => !u.done);
   const finished = doneToday >= pace.perDay;
@@ -24,6 +28,7 @@ export function Dashboard({ units, exams, stats, dueReviews, doneToday, streak, 
   return (
     <div className="grid gap-10">
       <section className="sheet">
+        {level && <p className="mb-2 font-semibold text-soft">Niveau : {level}. <a className="underline" href={pageHref("programme/niveau")}>Changer</a></p>}
         <h1 className="!text-3xl">{!next ? "Tu as fini tes séances" : finished ? "C'est fait pour aujourd'hui" : "Ta séance du jour"}</h1>
         {next ? (
           <>
@@ -38,6 +43,7 @@ export function Dashboard({ units, exams, stats, dueReviews, doneToday, streak, 
           ? <><p className="my-3">{dueReviews} question{dueReviews > 1 ? "s" : ""} à revoir aujourd&apos;hui.</p><a className="btn" href={pageHref("programme/revision")}>Revoir mes erreurs</a></>
           : <p className="mt-3">Rien à revoir aujourd&apos;hui. Tes erreurs reviendront ici le jour prévu.</p>}
         {next && finished && dueReviews > 0 && <a className="btn ml-3 mt-4" href={pageHref("programme/revision")}>Revoir mes erreurs</a>}
+        {checkReady && <p className="mt-5 rounded-lg bg-tint p-4">Tu as fait toutes les séances de ce niveau. <a className="underline" href={pageHref("programme/bilan")}>Passer le test de fin de niveau</a></p>}
         {examDue && <p className="mt-5 rounded-lg bg-tint p-4">C&apos;est le bon moment pour ton examen blanc de la semaine. Prévois 2 heures. <a className="underline" href={pageHref(`programme/examen/${nextExam.id}`)}>{nextExam.title}</a></p>}
       </section>
       <section aria-label="Ton avancement">

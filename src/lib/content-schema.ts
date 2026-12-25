@@ -20,7 +20,8 @@ const question = z.object({
 
 export const moduleSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
-  kind: z.enum(["unit", "exam"]),
+  kind: z.enum(["unit", "exam", "placement", "check"]),
+  level: z.number().int().min(1).max(3).default(2),
   category: category.nullable(),
   position: z.number().int().positive(),
   title: z.string().min(3),

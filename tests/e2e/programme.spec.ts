@@ -72,6 +72,18 @@ const fakeVoices = () => {
 
 const answerOf = async (id: string) => (await sql(`select answer from "Question" where id = $1`, [id]))[0].answer as number;
 
+/** Answers a whole test, right or wrong as told, with a reload on the way. */
+async function answerTest(moduleId: string, right: (q: { id: string; difficulty: number }) => boolean) {
+  const list = await sql(`select id, difficulty, answer, cardinality(options) n from "Question" where "moduleId" = $1 order by position`, [moduleId]);
+  for (const [i, q] of list.entries()) {
+    await expect(page.getByText(`${i + 1} sur ${list.length}`)).toBeVisible();
+    if (i === 2) await page.reload();
+    await page.locator(".option").nth(right(q as never) ? q.answer : (q.answer + 1) % q.n).click();
+  }
+  await expect(page.getByRole("heading", { name: "Test terminé" })).toBeVisible();
+  await page.getByRole("link", { name: "Voir mon résultat" }).click();
+}
+
 test.beforeAll(async ({ browser }) => {
   rmSync(EMAILS, { force: true });
   await sql(`update "Question" set status = 'draft', "editedAt" = null`);
@@ -100,7 +112,7 @@ test("nothing can be bought before every question is reviewed; the admin reviews
   await expect(page.getByRole("alert").filter({ hasText: "incorrect" })).toBeVisible();
   await page.getByLabel("Mot de passe").fill(process.env.ADMIN_PASSWORD!);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page.getByText("Questions à relire : 1160")).toBeVisible();
+  await expect(page.getByText("Questions à relire : 1214")).toBeVisible();
   await expectAccessible(page);
   await expectFits(page);
 
@@ -125,7 +137,7 @@ test("nothing can be bought before every question is reviewed; the admin reviews
   await expect(page.getByText("Correction enregistrée")).toBeVisible();
   await sql(`update "Question" set explanation = $2 where id = $1`, [before.id, before.explanation]);
 
-  await page.getByLabel(/J'ai lu toutes les questions/).check();
+  await page.getByLabel(/J'ai lu la leçon et toutes les questions/).check();
   await page.getByRole("button", { name: "Publier" }).click();
   await expect(page).toHaveURL(/contenu$/);
   expect((await sql(`select count(*)::int n from "Question" where status = 'published'`))[0].n).toBe(12);
@@ -195,7 +207,21 @@ test("the link logs in once, then the programme starts with the weak points", as
   await page.getByLabel(/Date du test/).fill(new Date(Date.now() + 12 * 86400_000).toISOString().slice(0, 10));
   await page.getByLabel(/rappel par email/).check();
   await page.getByRole("button", { name: "Voir mon programme" }).click();
+
+  await expect(page.getByRole("heading", { name: "Par où commencer ?" })).toBeVisible();
+  await expectAccessible(page);
+  await expectFits(page);
+  await page.getByRole("button", { name: "Commencer le test" }).click();
+  // Easy ones right, both intermediate reading questions and all the hard ones wrong.
+  await answerTest("placement", (q) => q.difficulty === 1 || (q.difficulty === 2 && !["placement-13", "placement-14"].includes(q.id)));
+  await expect(page.getByRole("heading", { name: "Ton niveau : Intermédiaire" })).toBeVisible();
+  await expect(page.getByText("14 bonnes réponses sur 24")).toBeVisible();
+  await expectAccessible(page);
+  await expectFits(page);
+  expect(await sql(`select 1 from "ReviewItem"`)).toHaveLength(0);
+  await page.getByRole("link", { name: "Voir mon programme" }).click();
   await expect(page.getByRole("heading", { name: "Ta séance du jour" })).toBeVisible();
+  await expect(page.getByText("Niveau : Intermédiaire")).toBeVisible();
   await expect(page.locator("ol a").first()).toContainText("Lecture");
   await expect(page.getByText("0 / 30")).toBeVisible();
   await expect(page.getByText("2 séances par jour").first()).toBeVisible();
@@ -353,11 +379,37 @@ test("a full mock exam, with the server's clock", async () => {
   await expect(page.getByRole("heading", { name: /ton résultat/ })).toBeVisible();
 });
 
+test("the end-of-level test opens after every session, and names those to do again", async () => {
+  await page.goto("/programme/bilan");
+  await expect(page).toHaveURL(/programme$/);
+  await sql(`insert into "StudyRun"(id, "userId", "moduleId", "completedAt") select 'done-' || m.id, u.id, m.id, now() from "Module" m, "User" u where m.kind = 'unit' and u.email = $1`, [student]);
+  await page.goto("/programme");
+  await page.getByRole("link", { name: "Passer le test de fin de niveau" }).click();
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Commencer le test" }).click();
+  let left = 7;
+  await answerTest("check-2", () => left-- <= 0);
+  await expect(page.getByText("23 sur 30")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Les séances à refaire" })).toBeVisible();
+  await expect(page.locator("main li")).toHaveCount(7);
+  await expectAccessible(page);
+  await expectFits(page);
+  await page.getByRole("button", { name: "Refaire le test" }).click();
+  await answerTest("check-2", () => true);
+  await expect(page.getByRole("heading", { name: "Niveau Intermédiaire réussi" })).toBeVisible();
+  await expectFits(page);
+  // Only the intermediate level has sessions: no other one is offered.
+  await expect(page.getByRole("button", { name: /Passer au niveau/ })).toHaveCount(0);
+  await page.goto("/programme/niveau");
+  await expect(page.getByRole("radio")).toHaveCount(1);
+  await sql(`delete from "StudyRun" where id like 'done-%' or "moduleId" = 'check-2'`);
+});
+
 test("every student page fits a phone in dark mode and a computer", async () => {
   for (const [colorScheme, viewport] of [["dark", { width: 360, height: 740 }], ["light", { width: 1280, height: 800 }]] as const) {
     await page.emulateMedia({ colorScheme });
     await page.setViewportSize(viewport);
-    for (const path of ["/", "/acheter", "/programme", "/programme/seance/reading-1", "/programme/examen/exam-1", "/programme/examen/exam-2", "/compte", "/retractation", "/resiliation", "/admin", "/admin/contenu"]) {
+    for (const path of ["/", "/acheter", "/programme", "/programme/niveau", "/programme/seance/reading-1", "/programme/examen/exam-1", "/programme/examen/exam-2", "/compte", "/retractation", "/resiliation", "/admin", "/admin/contenu"]) {
       await page.goto(path);
       await expectAccessible(page);
       await expectFits(page);

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Dashboard, type DashboardData } from "@/components/student/Dashboard";
 import { Shell } from "@/components/student/Shell";
 import { visible } from "@/lib/content";
 import { addDays, daysBetween, frenchDate, parisDay } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { estimateSection, examPhase } from "@/lib/exam";
+import { levels } from "@/lib/levels";
 import { pace } from "@/lib/schedule";
 import { requireAccess } from "@/lib/session";
-import { countDue, studentUnits } from "@/lib/study";
+import { countDue, findTest, followedLevel, studentUnits } from "@/lib/study";
 import { saveGoal } from "../compte/actions";
 
 export const metadata: Metadata = { title: "Ton programme", robots: { index: false } };
@@ -31,15 +33,22 @@ export default async function Page() {
     );
   }
 
-  const [units, runs, exams, attempts, dueReviews, grouped] = await Promise.all([
-    studentUnits(user),
-    db().studyRun.findMany({ where: { userId: user.id }, select: { moduleId: true, completedAt: true } }),
+  // Someone who already started keeps the sessions under way.
+  if (!user.level && (await findTest("placement")) && !(await db().studyRun.count({ where: { userId: user.id, module: { kind: "unit" } } }))) redirect("/programme/niveau");
+
+  const level = await followedLevel(user);
+  const [units, check, runs, exams, attempts, dueReviews, grouped] = await Promise.all([
+    studentUnits(user, level),
+    findTest("check", level),
+    // Sessions and reviews, not the tests.
+    db().studyRun.findMany({ where: { userId: user.id, OR: [{ moduleId: null }, { module: { kind: "unit" } }] }, select: { moduleId: true, completedAt: true } }),
     db().module.findMany({ where: { kind: "exam", ...visible() }, orderBy: { position: "asc" }, select: { id: true, title: true, _count: { select: { questions: true } } } }),
     db().examAttempt.findMany({ where: { userId: user.id }, orderBy: { listeningStartedAt: "desc" } }),
     countDue(user.id, today),
     db().$queryRaw<{ category: string; right: number; total: number }[]>`
       SELECT q."category", count(*) FILTER (WHERE a."correct")::int AS "right", count(*)::int AS "total"
-      FROM "Attempt" a JOIN "Question" q ON q."id" = a."questionId" WHERE a."userId" = ${user.id} GROUP BY q."category" ORDER BY q."category"`,
+      FROM "Attempt" a JOIN "Question" q ON q."id" = a."questionId" JOIN "Module" m ON m."id" = q."moduleId"
+      WHERE m."kind" = 'unit' AND a."userId" = ${user.id} GROUP BY q."category" ORDER BY q."category"`,
   ]);
   const completed = runs.filter((r) => r.completedAt);
   const doneIds = new Set(completed.map((r) => r.moduleId));
@@ -53,6 +62,7 @@ export default async function Page() {
   const examDate = user.examDate && user.examDate >= today ? user.examDate : null;
 
   const data: DashboardData = {
+    level: user.level || check ? levels[level].name : null, checkReady: Boolean(check) && units.length > 0 && remaining === 0,
     units: units.map((u) => ({ ...u, done: doneIds.has(u.id), started: startedIds.has(u.id) })),
     exams: exams.map((e) => {
       const attempt = attempts.find((a) => a.moduleId === e.id);

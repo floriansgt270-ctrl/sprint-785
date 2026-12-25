@@ -6,9 +6,11 @@ import { stopSpeaking } from "@/lib/speech";
 import { Lesson } from "../Lesson";
 import { QuestionView } from "./QuestionView";
 
-type Props = { runId: string; title: string; lesson: string[]; questions: PlayerQuestion[]; answered: Record<string, boolean> };
+type Props = { runId: string; title: string; lesson: string[]; questions: PlayerQuestion[]; answered: Record<string, boolean>;
+  /** A test: no correction after each answer, and the result is on this page. */
+  resultHref?: string };
 
-export function Player({ runId, title, lesson, questions, answered }: Props) {
+export function Player({ runId, title, lesson, questions, answered, resultHref }: Props) {
   const [results, setResults] = useState(answered);
   const [index, setIndex] = useState(() => questions.findIndex((q) => answered[q.id] === undefined));
   const [showLesson, setShowLesson] = useState(lesson.length > 0 && Object.keys(answered).length === 0);
@@ -36,9 +38,11 @@ export function Player({ runId, title, lesson, questions, answered }: Props) {
       setError(reply === 401 ? "Ta connexion a expiré. Reconnecte-toi : ta séance reprendra ici." : "Ta réponse n'a pas été enregistrée. Vérifie ta connexion et réessaie.");
       return;
     }
+    const known = { ...results, [question.id]: reply.correct };
+    setResults(known);
+    if (resultHref) return next(known);
     setChosen(reply.choice);
     setResult(reply);
-    setResults((r) => ({ ...r, [question.id]: reply.correct }));
     requestAnimationFrame(() => {
       feedback.current?.focus({ preventScroll: true });
       // On a phone, the explanation of a long question would stay below the screen.
@@ -46,11 +50,11 @@ export function Player({ runId, title, lesson, questions, answered }: Props) {
     });
   }
 
-  function next() {
+  function next(known = results) {
     stopSpeaking();
     setResult(null);
     setChosen(null);
-    setIndex(questions.findIndex((q) => results[q.id] === undefined));
+    setIndex(questions.findIndex((q) => known[q.id] === undefined));
     window.scrollTo(0, 0);
     requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
   }
@@ -68,6 +72,15 @@ export function Player({ runId, title, lesson, questions, answered }: Props) {
         <h1 className="!text-3xl">{title}</h1>
         <div className="my-5"><Lesson lines={lesson} /></div>
         <button className="btn" onClick={() => toggleLesson(false)}>{started ? "Reprendre les questions" : "Commencer les questions"}</button>
+      </article>
+    );
+  }
+
+  if (!question && resultHref) {
+    return (
+      <article className="sheet">
+        <h1 ref={heading} tabIndex={-1} className="!text-3xl outline-none">Test terminé</h1>
+        <a className="btn mt-5" href={pageHref(resultHref)}>Voir mon résultat</a>
       </article>
     );
   }
@@ -103,7 +116,7 @@ export function Player({ runId, title, lesson, questions, answered }: Props) {
           <b>{result.correct ? "Juste." : "À revoir."}</b> {result.explanation}
         </div>
       )}
-      {result && <button className="btn mt-4 w-full sm:w-auto" onClick={next}>{count >= questions.length ? "Voir mon résultat" : "Question suivante"}</button>}
+      {result && <button className="btn mt-4 w-full sm:w-auto" onClick={() => next()}>{count >= questions.length ? "Voir mon résultat" : "Question suivante"}</button>}
       {lesson.length > 0 && <p className="mt-4"><button className="link" onClick={() => toggleLesson(true)}>Revoir la leçon</button></p>}
     </article>
   );

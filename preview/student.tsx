@@ -24,6 +24,7 @@ function data(): DashboardData {
   for (let d = days.has(today.getTime()) ? today : addDays(today, -1); days.has(d.getTime()); d = addDays(d, -1)) streak++;
   const doneToday = runs.filter((r) => r.moduleId && r.completedAt && parisDay(new Date(r.completedAt)).getTime() === today.getTime()).length;
   return {
+    level: null, checkReady: false,
     units: units.map((u) => ({ id: u.id, title: u.title, category: u.category, done: done(u.id), started: runs.some((r) => r.moduleId === u.id && !r.completedAt) })),
     exams: modules.filter((m) => m.kind === "exam").map(({ id, title }) => {
       const status = !store.exams[id] ? "new" : examState(id).phase === "done" ? "done" : "running";

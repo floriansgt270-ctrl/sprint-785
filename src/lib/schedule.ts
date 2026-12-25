@@ -15,7 +15,7 @@ type Unit = { id: string; category: string | null; position: number };
 
 /**
  * Mixes the categories, with the weakest first. The free test does not measure
- * Listening, so it counts as average.
+ * Listening (the placement test does), so it then counts as average.
  */
 export function orderUnits<T extends Unit>(units: T[], profile: Profile): T[] {
   const byCategory = Map.groupBy(units.toSorted((a, b) => a.position - b.position), (u) => u.category);

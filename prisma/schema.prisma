@@ -52,6 +52,8 @@ model User {
   targetScore  Int           @default(785)
   /// Error rate per category from the free test, e.g. {"verbs": 0.67}
   profile      Json          @default("{}")
+  /// Null until the student took the placement test or chose a level.
+  level        Int?
   onboardedAt  DateTime?
   reminders    Boolean       @default(false)
   createdAt    DateTime      @default(now())
@@ -113,7 +115,10 @@ model StripeEvent {
 /// A study session of the programme ("unit") or a mock exam.
 model Module {
   id           String        @id
+  /// "unit", "exam", "placement" (level test) or "check" (end of a level)
   kind         String
+  /// 1 basics, 2 intermediate, 3 advanced. Means nothing for exams and the placement test.
+  level        Int           @default(2)
   category     String?
   position     Int
   title        String

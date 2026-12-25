@@ -5,6 +5,7 @@ import { questions as quiz } from "@/content/questions";
 import { moduleSchema } from "@/lib/content-schema";
 import { addDays, addMonths, daysBetween, parisDay } from "@/lib/dates";
 import { estimateSection, examPhase, LISTENING_MS, READING_MS } from "@/lib/exam";
+import { checkedUnit, passed, placementLevel, placementProfile } from "@/lib/levels";
 import { quizProfile } from "@/lib/plan";
 import { nextReview } from "@/lib/reviews";
 import { orderUnits, pace } from "@/lib/schedule";
@@ -120,6 +121,22 @@ describe("validation", () => {
   });
 });
 
+describe("levels", () => {
+  const answers = (...right: number[]) => right.flatMap((n, i) => Array.from({ length: 8 }, (_, k) => ({ difficulty: i + 1, category: k < 4 ? "verbs" : "listening", correct: k < n })));
+  it("starts at the level the answers show", () => {
+    expect(placementLevel([])).toBe(1);
+    expect(placementLevel(answers(5, 8, 8))).toBe(1);
+    expect(placementLevel(answers(6, 5, 8))).toBe(2);
+    expect(placementLevel(answers(8, 8, 3))).toBe(2);
+    expect(placementLevel(answers(8, 6, 4))).toBe(3);
+    expect(placementProfile(answers(4, 4, 4))).toEqual({ verbs: 0, listening: 1 });
+  });
+  it("passes a level with 80 %, and names the session to do again", () => {
+    expect([passed(24, 30), passed(23, 30), passed(0, 0)]).toEqual([true, false, false]);
+    expect(checkedUnit("check-2-verbs-1")).toBe("verbs-1");
+  });
+});
+
 describe("lesson", () => {
   it("groups examples, lists and traps, and keeps plain lines as paragraphs", () => {
     expect(lessonBlocks(["# Titre", "Texte = simple.", "> I work. | Je travaille.", "> I worked. | J'ai travaillé.", "! I am agree. | I agree."])).toEqual([
@@ -135,13 +152,23 @@ describe("lesson", () => {
 const hasContent = existsSync("content/units");
 describe.skipIf(!hasContent)("content", () => {
   const load = (dir: string) => !hasContent ? [] : readdirSync(`content/${dir}`).map((f) => moduleSchema.parse(JSON.parse(readFileSync(`content/${dir}/${f}`, "utf8"))));
-  const units = load("units"), exams = load("exams");
-  const all = [...units, ...exams].flatMap((m) => m.questions);
+  const units = load("units"), exams = load("exams"), tests = load("tests");
+  const all = [...units, ...exams, ...tests].flatMap((m) => m.questions);
   it("has 30 sessions of 12 questions and 4 exams with the real test's structure", () => {
     expect(units).toHaveLength(30);
     for (const u of units) { expect(u.questions, u.id).toHaveLength(12); expect(u.lesson.length, u.id).toBeGreaterThan(0); }
     expect(exams).toHaveLength(4);
     for (const e of exams) expect([1, 2, 3, 4, 5, 6, 7].map((p) => e.questions.filter((q) => q.part === p).length)).toEqual([6, 25, 39, 30, 30, 16, 54]);
+  });
+  it("has full lessons and tests that match the sessions", () => {
+    for (const u of units) {
+      expect(u.lesson.join(" ").split(/\s+/).length, u.id).toBeGreaterThan(400);
+      for (const { kind, rows } of lessonBlocks(u.lesson)) if (kind !== "text" && kind !== "title") for (const row of rows) expect(row.filter(Boolean), u.id).toHaveLength(2);
+    }
+    const placement = tests.find((t) => t.kind === "placement")!;
+    expect([1, 2, 3].map((d) => placement.questions.filter((q) => q.difficulty === d).length)).toEqual([8, 8, 8]);
+    for (const check of tests.filter((t) => t.kind === "check"))
+      expect(check.questions.map((q) => checkedUnit(q.id)).sort()).toEqual(units.filter((u) => u.level === check.level).map((u) => u.id).sort());
   });
   it("has one possible answer, no repeated option, an explanation and its image", () => {
     expect(new Set(all.map((q) => q.id)).size).toBe(all.length);

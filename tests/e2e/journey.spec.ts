@@ -122,6 +122,8 @@ test("works with the keyboard only", async ({ page }) => {
   await page.locator("#test .option").first().focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText("Question 2 sur 15")).toBeVisible();
+  // The next frame puts the focus on the new question.
+  await expect(page.locator("#test h2:focus, #test h3:focus, #test [tabindex='-1']:focus")).toHaveCount(1);
   await page.keyboard.press("Tab");
   await expect(page.locator("#test .option").first()).toBeFocused();
 });

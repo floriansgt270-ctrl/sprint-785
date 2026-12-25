@@ -31,6 +31,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
             <label className="grid gap-1.5 font-semibold">Date du test<input className="input font-normal" type="date" name="examDate" defaultValue={user.examDate?.toISOString().slice(0, 10)} /></label>
             <label className="flex items-start gap-3"><input className="mt-1 size-5 accent-action" type="checkbox" name="reminders" defaultChecked={user.reminders} />Rappel par email les jours sans séance</label>
             <button className="btn justify-self-start">Enregistrer</button>
+            {user.level && <p><a className="underline" href="/programme/niveau">Changer de niveau</a></p>}
           </form>
         )}
         <section className="sheet grid gap-3">

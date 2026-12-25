@@ -47,7 +47,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       {published
         ? <form action={unpublishModule.bind(null, mod.id)}><p className="mb-3">Publié.</p><button className="btn quiet">Retirer du site</button></form>
         : <form action={publishModule.bind(null, mod.id)} className="sheet grid gap-4">
-            <label className="flex items-start gap-3"><input type="checkbox" required className="mt-1 size-5 accent-action" />J&apos;ai lu toutes les questions : une seule bonne réponse, un anglais correct, une explication juste.</label>
+            <label className="flex items-start gap-3"><input type="checkbox" required className="mt-1 size-5 accent-action" />J&apos;ai lu la leçon et toutes les questions : une seule bonne réponse, un anglais correct, une explication juste.</label>
             <button className="btn justify-self-start">Publier</button>
           </form>}
     </div></main>
