@@ -5,7 +5,7 @@ import { examPhase, isListening, type ExamTimes, type Phase } from "../src/lib/e
 import { parisDay } from "../src/lib/dates";
 import { MAX_REVIEWS, nextReview } from "../src/lib/reviews";
 import images from "virtual:images";
-import modules from "virtual:content";
+import content from "virtual:content";
 
 export const sendEvent = () => {};
 export const sendLead = async () => true;
@@ -30,14 +30,16 @@ const listeners = new Set<() => void>();
 export const onReload = (f: () => void) => { listeners.add(f); return () => void listeners.delete(f); };
 export const reloadPage = () => { scrollTo(0, 0); listeners.forEach((f) => f()); };
 
-export { modules, store };
+// The preview has no choice of level: it shows the intermediate one.
+export const modules = content.filter((m) => m.level === 2);
+export { store };
 export const moduleOf = (id: string) => modules.find((m) => m.id === id);
 const all = new Map(modules.flatMap((m) => m.questions.map((q) => [q.id, { q, m }] as const)));
 
 export const toPlayer = (id: string, moduleId: string | null): PlayerQuestion => {
   const { q, m } = all.get(id)!;
   const s = q.stimulus ? m.stimuli[q.stimulus]! : null;
-  return { id, part: q.part, text: q.text, options: q.options, spoken: q.spoken, image: q.image, audioUrl: null, review: m.id !== moduleId,
+  return { id, part: q.part, text: q.text, options: q.options, spoken: q.spoken, slow: false, image: q.image, audioUrl: null, review: m.id !== moduleId,
     stimulus: s && { id: `${m.id}-${q.stimulus}`, kind: s.kind, text: s.text, audioUrl: null } };
 };
 export const corrections = (id: string): Correction[] =>

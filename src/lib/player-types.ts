@@ -4,6 +4,8 @@ export type PlayerQuestion = {
   text: string;
   options: string[];
   spoken: boolean;
+  /** Beginner sessions are read more slowly. */
+  slow: boolean;
   image: string | null;
   audioUrl: string | null;
   review: boolean;

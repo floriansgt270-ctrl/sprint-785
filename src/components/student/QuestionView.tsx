@@ -29,11 +29,11 @@ export function QuestionView({ question: q, chosen, answer, onChoose, sound, hea
       {q.stimulus && !hideStimulus && (q.stimulus.kind === "text"
         ? <div lang="en" className="mb-4 whitespace-pre-line rounded-md bg-bg p-3.5">{q.stimulus.text}</div>
         : <>
-            <Audio key={q.stimulus.id} script={q.stimulus.text} url={q.stimulus.audioUrl} once={once(q.stimulus.id)} />
+            <Audio key={q.stimulus.id} script={q.stimulus.text} url={q.stimulus.audioUrl} slow={q.slow} once={once(q.stimulus.id)} />
             {corrected && <details className="mb-4"><summary>Lire le texte de l&apos;audio</summary><p lang="en" className="whitespace-pre-line">{q.stimulus.text}</p></details>}
           </>)}
       {q.image && <img src={imageSrc(q.image)} alt="Image à décrire. Les phrases sont lues à voix haute." className="mb-4 w-full max-w-md rounded-md border border-line" />}
-      {q.spoken && <Audio key={q.id} script={spokenScript(q)} url={q.audioUrl} once={once(q.id)} />}
+      {q.spoken && <Audio key={q.id} script={spokenScript(q)} url={q.audioUrl} slow={q.slow} once={once(q.id)} />}
       <h2 ref={headingRef} tabIndex={-1} lang={q.spoken && !corrected ? "fr" : "en"} className="mb-4 !text-xl !font-normal !leading-snug !tracking-normal outline-none">
         {text.replace("___", "______")}
       </h2>

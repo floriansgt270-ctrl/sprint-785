@@ -22,7 +22,7 @@ export const canSpeak = () => typeof speechSynthesis !== "undefined" && typeof S
 let current = 0;
 
 /** Reads with the device's own voices. "stopped" means the page itself cut it short. */
-export async function speak(lines: Line[]): Promise<"played" | "failed" | "stopped"> {
+export async function speak(lines: Line[], slow = false): Promise<"played" | "failed" | "stopped"> {
   if (!canSpeak()) return "failed";
   stopSpeaking();
   const mine = current;
@@ -40,7 +40,7 @@ export async function speak(lines: Line[]): Promise<"played" | "failed" | "stopp
       const u = new SpeechSynthesisUtterance(line.text);
       u.voice = voices[line.speaker] ?? null;
       u.lang = u.voice?.lang ?? "en-US";
-      u.rate = 0.95;
+      u.rate = slow ? 0.8 : 0.95;
       if (voices.same && line.speaker === "M") u.pitch = 0.7;
       // Some Android phones never report the end: move on after a generous delay.
       const timer = setTimeout(() => done(true), 4000 + line.text.length * 150);

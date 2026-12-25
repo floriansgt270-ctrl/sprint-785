@@ -106,6 +106,14 @@ describe("speech", () => {
     said.at(-1)!.onerror();
     expect(await failed).toBe("failed");
   });
+  it("reads more slowly for beginners", async () => {
+    const rates: number[] = [];
+    vi.stubGlobal("SpeechSynthesisUtterance", class { constructor(public text: string) {} });
+    vi.stubGlobal("speechSynthesis", { getVoices: () => [{ name: "Samantha", lang: "en-US" }], cancel: () => {}, speak: (u: { rate: number; onend: () => void }) => { rates.push(u.rate); u.onend(); } });
+    await speak(parseScript("W: One"));
+    await speak(parseScript("W: One"), true);
+    expect(rates).toEqual([0.95, 0.8]);
+  });
   it("says so when there is no English voice API", async () => {
     expect(await speak(parseScript("W: One"))).toBe("failed");
   });
@@ -154,8 +162,8 @@ describe.skipIf(!hasContent)("content", () => {
   const load = (dir: string) => !hasContent ? [] : readdirSync(`content/${dir}`).map((f) => moduleSchema.parse(JSON.parse(readFileSync(`content/${dir}/${f}`, "utf8"))));
   const units = load("units"), exams = load("exams"), tests = load("tests");
   const all = [...units, ...exams, ...tests].flatMap((m) => m.questions);
-  it("has 30 sessions of 12 questions and 4 exams with the real test's structure", () => {
-    expect(units).toHaveLength(30);
+  it("has 30 sessions of 12 questions a level and 4 exams with the real test's structure", () => {
+    for (const level of [1, 2]) expect(units.filter((u) => u.level === level), `level ${level}`).toHaveLength(30);
     for (const u of units) { expect(u.questions, u.id).toHaveLength(12); expect(u.lesson.length, u.id).toBeGreaterThan(0); }
     expect(exams).toHaveLength(4);
     for (const e of exams) expect([1, 2, 3, 4, 5, 6, 7].map((p) => e.questions.filter((q) => q.part === p).length)).toEqual([6, 25, 39, 30, 30, 16, 54]);

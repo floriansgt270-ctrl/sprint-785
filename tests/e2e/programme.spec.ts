@@ -112,7 +112,7 @@ test("nothing can be bought before every question is reviewed; the admin reviews
   await expect(page.getByRole("alert").filter({ hasText: "incorrect" })).toBeVisible();
   await page.getByLabel("Mot de passe").fill(process.env.ADMIN_PASSWORD!);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page.getByText("Questions à relire : 1214")).toBeVisible();
+  await expect(page.getByText("Questions à relire : 1604")).toBeVisible();
   await expectAccessible(page);
   await expectFits(page);
 
@@ -398,11 +398,23 @@ test("the end-of-level test opens after every session, and names those to do aga
   await answerTest("check-2", () => true);
   await expect(page.getByRole("heading", { name: "Niveau Intermédiaire réussi" })).toBeVisible();
   await expectFits(page);
-  // Only the intermediate level has sessions: no other one is offered.
+  // The advanced level has no sessions yet: it is not offered.
   await expect(page.getByRole("button", { name: /Passer au niveau/ })).toHaveCount(0);
   await page.goto("/programme/niveau");
-  await expect(page.getByRole("radio")).toHaveCount(1);
-  await sql(`delete from "StudyRun" where id like 'done-%' or "moduleId" = 'check-2'`);
+  await expect(page.getByRole("radio")).toHaveCount(2);
+
+  await page.getByRole("radio", { name: /Les bases/ }).check();
+  await page.locator("form", { has: page.getByRole("radio") }).getByRole("button").click();
+  await expect(page.getByText("Niveau : Les bases")).toBeVisible();
+  await expectFits(page);
+  await page.getByRole("link", { name: "Passer le test de fin de niveau" }).click();
+  await page.getByRole("button", { name: "Commencer le test" }).click();
+  await answerTest("check-1", () => true);
+  await expect(page.getByRole("heading", { name: "Niveau Les bases réussi" })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Passer au niveau Intermédiaire" }).click();
+  await expect(page.getByText("Niveau : Intermédiaire")).toBeVisible();
+  await sql(`delete from "StudyRun" where id like 'done-%' or "moduleId" in ('check-1', 'check-2')`);
 });
 
 test("every student page fits a phone in dark mode and a computer", async () => {

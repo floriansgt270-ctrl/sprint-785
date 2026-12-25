@@ -5,19 +5,20 @@ import { parseScript, speak, stopSpeaking } from "@/lib/speech";
 type Props = {
   script: string;
   url: string | null;
+  slow: boolean;
   /** In an exam the sound plays once. The runner remembers it, since this component comes and goes. */
   once?: { played: boolean; onStart: () => void };
 };
 
 /** Plays a recording when there is one, otherwise the device's own English voices. */
-export function Audio({ script, url, once }: Props) {
+export function Audio({ script, url, slow, once }: Props) {
   const [state, setState] = useState<"ready" | "playing" | "played" | "failed">("ready");
   useEffect(() => stopSpeaking, []);
 
   async function play() {
     setState("playing");
     once?.onStart();
-    const outcome = await speak(parseScript(script));
+    const outcome = await speak(parseScript(script), slow);
     setState(outcome === "failed" ? "failed" : "played");
   }
 

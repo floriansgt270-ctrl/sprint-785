@@ -8,12 +8,12 @@ import type { PlayerQuestion } from "./player-types";
 import { MAX_REVIEWS, nextReview } from "./reviews";
 import { orderUnits, type Profile } from "./schedule";
 
-const withStimulus = { stimulus: true } satisfies Prisma.QuestionInclude;
-type FullQuestion = Prisma.QuestionGetPayload<{ include: typeof withStimulus }>;
+const withStimulus = { stimulus: true, module: { select: { level: true } } } satisfies Prisma.QuestionInclude;
+type FullQuestion = Prisma.QuestionGetPayload<{ include: { stimulus: true } }> & { module?: { level: number } };
 
 /** What the browser may see before answering: never the answer or its explanation. */
 export const toPlayer = (q: FullQuestion, review = false): PlayerQuestion => ({
-  id: q.id, part: q.part, text: q.text, options: q.options, spoken: q.spoken, image: q.image, audioUrl: q.audioUrl, review,
+  id: q.id, part: q.part, text: q.text, options: q.options, spoken: q.spoken, slow: !!q.module && q.module.level < DEFAULT_LEVEL, image: q.image, audioUrl: q.audioUrl, review,
   stimulus: q.stimulus && { id: q.stimulus.id, kind: q.stimulus.kind as "text" | "audio", text: q.stimulus.text, audioUrl: q.stimulus.audioUrl },
 });
 
