@@ -9,7 +9,8 @@ export const legal = {
   vat: or(env.LEGAL_VAT, "numéro de TVA ou mention de franchise"),
   email: or(env.LEGAL_EMAIL, "email de contact"),
   phone: or(env.LEGAL_PHONE, "téléphone"),
-  mediator: or(env.LEGAL_MEDIATOR, "nom, adresse et site du médiateur"),
+  /** Empty until the owner joins one: the pages then name none, and sales are not blocked. */
+  mediator: env.LEGAL_MEDIATOR?.trim() ?? "",
   guarantee: or(env.LEGAL_GUARANTEE, "encadré officiel sur la garantie légale de conformité, à recopier du Code de la consommation"),
 };
 

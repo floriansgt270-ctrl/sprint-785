@@ -5,7 +5,7 @@ Rien n'est encore en ligne. Compte une demi-journée, plus la relecture des ques
 ## 1. Ce que toi seul peux préparer
 
 - [ ] Ton SIRET et ton adresse, et la mention de TVA donnée par ton comptable
-- [ ] Un médiateur de la consommation (obligatoire pour vendre à des particuliers)
+- [ ] Un médiateur de la consommation (obligatoire pour vendre à des particuliers ; le site ne bloque plus les ventes sans lui, choix du 25 décembre 2026)
 - [ ] Un nom de domaine et une adresse email de contact
 - [ ] Un compte Railway (hébergement), Stripe (paiement), Resend (emails), et Meta si tu fais de la pub
 - [ ] Une relecture des textes légaux par un professionnel

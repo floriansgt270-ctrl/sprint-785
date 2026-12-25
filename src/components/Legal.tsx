@@ -16,8 +16,7 @@ export const legalPages: Record<"mentions-legales" | "confidentialite" | "cookie
         <p>Responsable de la publication : {legal.name}</p>
         <h2>Hébergeur</h2>
         <p>Railway Corporation, 548 Market St PMB 68956, San Francisco, California 94104, États-Unis. Contact : privacy@railway.com. Site : railway.com</p>
-        <h2>Médiateur de la consommation</h2>
-        <p>{legal.mediator}</p>
+        {legal.mediator && <><h2>Médiateur de la consommation</h2><p>{legal.mediator}</p></>}
         <h2>Marques</h2>
         <p>TOEIC® est une marque déposée d&apos;ETS. {site.name} est un outil indépendant, ni affilié à ETS ni approuvé par ETS.</p>
       </>
@@ -72,8 +71,8 @@ export const legalPages: Record<"mentions-legales" | "confidentialite" | "cookie
         <h2>Garantie légale de conformité</h2>
         <p>Si le programme ne marche pas comme prévu pendant ton accès, tu peux demander gratuitement sa mise en conformité. Si ce n&apos;est pas possible, tu peux demander une réduction du prix ou un remboursement.</p>
         <p className="whitespace-pre-line rounded-lg border border-line p-4">{legal.guarantee}</p>
-        <h2>Réclamations et médiation</h2>
-        <p>Écris d&apos;abord à {legal.email}. Sans solution, tu peux saisir gratuitement le médiateur : {legal.mediator}.</p>
+        <h2>{legal.mediator ? "Réclamations et médiation" : "Réclamations"}</h2>
+        <p>{legal.mediator ? <>Écris d&apos;abord à {legal.email}. Sans solution, tu peux saisir gratuitement le médiateur : {legal.mediator}.</> : <>Écris à {legal.email}.</>}</p>
         <p>Droit applicable : droit français.</p>
       </>
     ),
