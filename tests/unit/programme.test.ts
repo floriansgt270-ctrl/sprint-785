@@ -163,7 +163,7 @@ describe.skipIf(!hasContent)("content", () => {
   const units = load("units"), exams = load("exams"), tests = load("tests");
   const all = [...units, ...exams, ...tests].flatMap((m) => m.questions);
   it("has 30 sessions of 12 questions a level and 4 exams with the real test's structure", () => {
-    for (const level of [1, 2]) expect(units.filter((u) => u.level === level), `level ${level}`).toHaveLength(30);
+    for (const level of [1, 2, 3]) expect(units.filter((u) => u.level === level), `level ${level}`).toHaveLength(30);
     for (const u of units) { expect(u.questions, u.id).toHaveLength(12); expect(u.lesson.length, u.id).toBeGreaterThan(0); }
     expect(exams).toHaveLength(4);
     for (const e of exams) expect([1, 2, 3, 4, 5, 6, 7].map((p) => e.questions.filter((q) => q.part === p).length)).toEqual([6, 25, 39, 30, 30, 16, 54]);
