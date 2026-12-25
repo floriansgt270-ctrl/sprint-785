@@ -42,7 +42,7 @@ Vérifie dans Resend le nombre d'emails permis par jour avant de prévenir tous 
 
 ## 4. Relire les questions
 
-Les 1 160 questions ont été écrites par une IA. Elles restent des brouillons tant qu'une personne ne les a pas lues. Une personne très à l'aise en anglais doit les relire dans `/admin/contenu`, les corriger si besoin, puis publier chaque séance et chaque examen.
+Les leçons et les 1 994 questions ont été écrites par une IA. Elles restent des brouillons tant qu'une personne ne les a pas lues. Une personne très à l'aise en anglais doit les relire dans `/admin/contenu`, les corriger si besoin, puis publier chaque séance et chaque examen.
 
 ## 5. Paiement en mode test (Stripe)
 

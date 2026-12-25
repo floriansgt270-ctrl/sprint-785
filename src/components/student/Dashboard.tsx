@@ -34,7 +34,7 @@ export function Dashboard({ level, checkReady, units, exams, stats, dueReviews, 
           <>
             <p className="mt-3 text-xl font-semibold">{next.title}</p>
             <p className="text-soft">
-              {programmeCategories[next.category as ProgrammeCategory]}, environ 15 minutes{dueReviews > 0 ? `, avec ${Math.min(dueReviews, 8)} question${dueReviews > 1 ? "s" : ""} à revoir` : ""}.
+              {programmeCategories[next.category as ProgrammeCategory]}, environ 20 minutes{dueReviews > 0 ? `, avec ${Math.min(dueReviews, 8)} question${dueReviews > 1 ? "s" : ""} à revoir` : ""}.
               {pace.perDay > 1 && ` Objectif : ${pace.perDay} séances par jour.`}
             </p>
             <a className={`btn mt-4 ${finished ? "quiet" : ""}`} href={pageHref(`programme/seance/${next.id}`)}>{next.started ? "Reprendre la séance" : finished ? "Prendre de l'avance" : "Commencer"}</a>

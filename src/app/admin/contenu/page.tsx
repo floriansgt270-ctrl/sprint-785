@@ -14,7 +14,7 @@ export default async function Page() {
     <main className="band"><div className="in max-w-3xl">
       <p><a className="underline" href="/admin">Retour aux résultats</a></p>
       <h1 className="my-4">Contenu à relire</h1>
-      <p className="mb-6 text-soft">Les élèves ne voient une séance que lorsqu&apos;elle est publiée. Les ventes restent fermées tant que les 30 séances et les 4 examens ne le sont pas.</p>
+      <p className="mb-6 text-soft">Les élèves ne voient une séance que lorsqu&apos;elle est publiée. Les ventes restent fermées tant que tout le programme ne l&apos;est pas : les 90 séances, les 4 examens, le test de départ et les 3 tests de fin de niveau.</p>
       <ul>{modules.map((m) => {
         const drafts = m.questions.filter((q) => q.status !== "published").length;
         return <li key={m.id}><a className="flex justify-between gap-4 border-b border-line py-3" href={`/admin/contenu/${m.id}`}><span><b>{m.title}</b>{m.kind === "unit" && isLevel(m.level) && <span className="block text-sm text-soft">Niveau : {levels[m.level].name}</span>}</span><span className="flex-none text-soft">{drafts ? `${drafts} à relire` : "Publié"}</span></a></li>;

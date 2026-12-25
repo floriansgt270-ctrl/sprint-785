@@ -6,6 +6,8 @@ import { Quiz } from "./Quiz";
 import { Result } from "./Result";
 
 const faq = [
+  ["Je débute, c'est pour moi ?", "Oui. Le niveau Les bases reprend l'anglais depuis « être » et « avoir ». Un test de départ choisit ton niveau, et tu peux en changer quand tu veux."],
+  ["Et quand j'ai fini un niveau ?", "Tu passes un test de 30 questions. Si tu le réussis, tu commences le niveau suivant. Sinon, on te montre les séances à refaire."],
   ["Je passe le test dans moins de 30 jours, ça vaut le coup ?", "Oui si tu as au moins deux semaines. Tu peux faire deux séances par jour et garder les examens blancs pour la dernière semaine."],
   ["Vous garantissez un score ?", "Non. Le résultat dépend de ton niveau de départ et de ta régularité. Le mini-test te montre où travailler en priorité."],
   ["Comment résilier ?", "En ligne, depuis le lien en bas de page, quand tu veux et sans frais. Tu gardes ton accès jusqu'à la fin du mois déjà payé, puis plus rien n'est débité."],
@@ -48,12 +50,12 @@ export function Landing({ open }: { open: boolean }) {
         <Result />
         <section className="band bg-surface" id="methode">
           <div className="in">
-            <h2>15 minutes par jour, plus un examen blanc par semaine</h2>
+            <h2>Des leçons à ton niveau, environ 20 minutes par jour</h2>
             <div className="mt-8 grid grid-cols-1 gap-[clamp(24px,4vw,52px)] min-[761px]:grid-cols-3">
               <div>
                 <div className="pic days" aria-hidden="true">{[..."LMMJVSD"].map((d, i) => <i key={i} className={i < 4 ? "on" : ""}>{d}</i>)}</div>
                 <h3>Une séance par jour</h3>
-                <p className="mt-2 text-soft">Tu ouvres, tu fais ta séance, tu fermes. Tu n&apos;as rien à organiser.</p>
+                <p className="mt-2 text-soft">Un test de départ choisit ton niveau. Ensuite, chaque séance contient une vraie leçon, puis 12 questions pour t&apos;entraîner.</p>
               </div>
               <div>
                 <div className="pic" aria-hidden="true"><span><b lang="en">despite + nom</b><em>À revoir</em></span><span>Reposée dans 3 jours</span><u><i style={{ width: "60%" }} /></u></div>
@@ -62,8 +64,8 @@ export function Landing({ open }: { open: boolean }) {
               </div>
               <div>
                 <div className="pic" aria-hidden="true"><span><b>Examen blanc 2</b><em>2 h</em></span><span>Listening, 45 min</span><u><i style={{ width: "100%" }} /></u><span>Reading, 75 min</span><u><i style={{ width: "40%" }} /></u></div>
-                <h3>Un examen blanc par semaine</h3>
-                <p className="mt-2 text-soft">Prévois 2 heures, Listening et Reading avec le chrono, pour arriver le jour J en connaissant le rythme.</p>
+                <h3>4 examens blancs</h3>
+                <p className="mt-2 text-soft">Fais-en un par semaine pendant un mois. Prévois 2 heures, Listening et Reading avec le chrono, pour connaître le rythme du jour J.</p>
               </div>
             </div>
           </div>
@@ -80,7 +82,10 @@ export function Landing({ open }: { open: boolean }) {
             <div className="sheet">
               <h3>Dans le programme</h3>
               <ul className="tick mb-6 mt-4">
-                <li>30 séances de 15 minutes, dans l&apos;ordre de tes points faibles</li>
+                <li>3 niveaux : Les bases, Intermédiaire, Avancé</li>
+                <li>Un test de départ pour commencer au bon niveau</li>
+                <li>90 séances d&apos;environ 20 minutes, avec une leçon complète et 12 questions</li>
+                <li>Un test à la fin de chaque niveau</li>
                 <li>4 examens blancs chronométrés, Listening et Reading</li>
                 <li>Chaque erreur expliquée en français</li>
                 <li>Accès sur téléphone et ordinateur</li>

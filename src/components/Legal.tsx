@@ -56,7 +56,7 @@ export const legalPages: Record<"mentions-legales" | "confidentialite" | "cookie
       <>
         <p>Version du 25 décembre 2026. Vendeur : {legal.name}, entrepreneur individuel, {legal.address}, SIRET {legal.siret}, {legal.email}.</p>
         <h2>Le programme</h2>
-        <p>{site.name} est un programme en ligne de préparation au test TOEIC® Listening and Reading : 30 séances, 4 examens blancs, corrections en français. Il ne comprend pas l&apos;inscription au test officiel. Aucun score n&apos;est garanti.</p>
+        <p>{site.name} est un programme en ligne de préparation au test TOEIC® Listening and Reading : un test de départ, trois niveaux (Les bases, Intermédiaire, Avancé) de 30 séances chacun, un test à la fin de chaque niveau, 4 examens blancs, leçons et corrections en français. Il ne comprend pas l&apos;inscription au test officiel. Aucun score n&apos;est garanti.</p>
         <p>Il faut un accès à internet, un navigateur récent (Safari, Chrome, Firefox ou Edge) et, pour le Listening, un appareil qui peut lire l&apos;anglais à voix haute.</p>
         <h2>Prix et paiement</h2>
         <p>Le prix en euros est affiché avant la commande. Il est de {site.price} € par mois. TVA : {legal.vat}. C&apos;est un abonnement mensuel sans engagement et sans durée fixée. Le premier mois est payé à la commande, puis le même montant est débité chaque mois à la même date, par Stripe, jusqu&apos;à la résiliation. Une facture est envoyée ou mise à disposition par Stripe.</p>

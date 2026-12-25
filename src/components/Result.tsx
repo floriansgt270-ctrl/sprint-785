@@ -67,7 +67,7 @@ export function Result() {
           </div>
         </div>
         <h2 className="mt-14">Ton plan sur 30 jours</h2>
-        <p className="mt-3 text-soft">15 minutes par jour, plus un examen blanc chaque semaine.</p>
+        <p className="mt-3 text-soft">Environ 20 minutes par jour, plus un examen blanc chaque semaine.</p>
         <ol className="my-7 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 min-[761px]:grid-cols-4">
           {buildPlan(results).map((week, i) => (
             <li key={i} className="rounded-xl border border-line p-4.5">

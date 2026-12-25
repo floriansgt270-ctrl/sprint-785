@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     locale: "fr",
     line_items: [{
       quantity: 1,
-      price_data: { currency: "eur", unit_amount: site.price * 100, recurring: { interval: "month" }, product_data: { name: `${site.name}, programme de 30 jours`, description: "Abonnement mensuel sans engagement, résiliable à tout moment" } },
+      price_data: { currency: "eur", unit_amount: site.price * 100, recurring: { interval: "month" }, product_data: { name: `${site.name}, programme complet`, description: "Abonnement mensuel sans engagement, résiliable à tout moment" } },
     }],
     metadata: { product: "programme", termsAcceptedAt: new Date().toISOString(), profile: JSON.stringify(parsed.data.profile ?? {}) },
     success_url: `${SITE_URL}/merci?commande={CHECKOUT_SESSION_ID}`,

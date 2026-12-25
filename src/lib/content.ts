@@ -1,7 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "./db";
-import { DEFAULT_LEVEL, isLevel, type Level } from "./levels";
+import { DEFAULT_LEVEL, isLevel, LEVELS, type Level } from "./levels";
 
 export const UNITS = 30;
 export const EXAMS = 4;
@@ -17,8 +17,13 @@ export async function openLevels(): Promise<Level[]> {
   return [...new Set([...complete, DEFAULT_LEVEL])].sort();
 }
 
+/** Everything the offer lists: the three levels, their tests and the mock exams. */
 export async function contentReady() {
   const published: Prisma.ModuleWhereInput = { questions: { every: { status: "published" }, some: {} } };
-  const [units, exams] = await Promise.all([{ kind: "unit", level: DEFAULT_LEVEL }, { kind: "exam" }].map((where) => db().module.count({ where: { ...published, ...where } })));
-  return units! >= UNITS && exams! >= EXAMS;
+  const count = (where: Prisma.ModuleWhereInput) => db().module.count({ where: { ...published, ...where } });
+  const [exams, placement, ...levels] = await Promise.all([
+    count({ kind: "exam" }), count({ kind: "placement" }),
+    ...LEVELS.flatMap((level) => [count({ kind: "unit", level }).then((n) => n >= UNITS), count({ kind: "check", level }).then((n) => n > 0)]),
+  ]);
+  return exams >= EXAMS && placement > 0 && levels.every(Boolean);
 }

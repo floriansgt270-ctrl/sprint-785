@@ -142,9 +142,13 @@ test("nothing can be bought before every question is reviewed; the admin reviews
   await expect(page).toHaveURL(/contenu$/);
   expect((await sql(`select count(*)::int n from "Question" where status = 'published'`))[0].n).toBe(12);
 
-  await sql(`update "Question" set status = 'published' where id <> (select id from "Question" where "moduleId" = 'exam-4' limit 1)`);
-  await page.goto("/acheter");
-  await expect(page.getByText("n'est pas encore ouvert")).toBeVisible();
+  // One question left in any part of the offer keeps sales closed.
+  for (const missing of ["exam-4", "base-verbs-1", "adv-verbs-1", "placement", "check-3"]) {
+    await sql(`update "Question" set status = 'published'`);
+    await sql(`update "Question" set status = 'draft' where id = (select id from "Question" where "moduleId" = $1 limit 1)`, [missing]);
+    await page.goto("/acheter");
+    await expect(page.getByText("n'est pas encore ouvert"), missing).toBeVisible();
+  }
   await sql(`update "Question" set status = 'published'`);
 });
 

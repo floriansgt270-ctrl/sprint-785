@@ -1,6 +1,6 @@
 # Sprint 785
 
-30-day TOEIC preparation, sold as a monthly subscription. The owner works alone, with a small budget. Reply in simple French; code, names and commits are in English.
+TOEIC preparation in three levels of 30 sessions, sold as a monthly subscription. The owner works alone, with a small budget. Reply in simple French; code, names and commits are in English.
 
 ## Rules
 - Work phase by phase; stop at the end of each phase and wait for the owner's agreement.
@@ -20,7 +20,7 @@
 - Measurement: anonymous daily totals for everyone, without identifier or UTM. Per-ad detail and the Meta Pixel only after consent (the CNIL exemption excludes UTM).
 - Unsubscribing deletes the lead.
 - Access opens only from the Stripe webhook (`src/lib/purchase.ts`): signed, and each event is recorded with its effects in one transaction.
-- Sales stay closed until `SALES_OPEN=true`, Stripe is configured and all 30 sessions and 4 mock exams are published (`src/lib/sales.ts`).
+- Sales stay closed until `SALES_OPEN=true`, Stripe is configured and everything the offer lists is published: 90 sessions, 4 mock exams, the placement test and the 3 end-of-level tests (`src/lib/sales.ts`).
 - Login by email link, no password. The link opens a page with a button, because mail scanners open links.
 - Answers and explanations of a question leave the server only after the student has answered (or finished the exam).
 - The exam clock is the server's. Listening uses the device's English voices; set `audioUrl` to use recordings instead.
@@ -31,6 +31,7 @@
 - Prisma stays on 7.x: the stable client for 8 was not released when the project started. `npm audit` reports issues in the Prisma command-line tool's dependencies; review at each upgrade.
 - The rate limiter lives in memory: one server instance only.
 - Three levels of 30 sessions (basics, intermediate, advanced), decided by the owner on 2026-12-25; built one level at a time, deployed only at the end with their agreement. The first 30 sessions are the intermediate level. A level is offered once its 30 sessions are published (`src/lib/content.ts`).
+- The offer texts say "about 20 minutes" a session (lesson and 12 questions).
 - The placement test and the end-of-level tests are in `content/tests/`. Their mistakes never come back as reviews. A question of the end-of-level test is named after its session: `check-2-verbs-1`.
 - Lessons are plain lines with a sign in front (`src/components/Lesson.tsx`). A changed lesson puts its session back to draft.
 - `content/` (paid questions and answers) is ignored by git while the repository is public. Never commit it there.

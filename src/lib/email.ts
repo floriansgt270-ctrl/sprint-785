@@ -39,7 +39,7 @@ export function sendLaunch(to: string, token: string) {
   const links = leadLinks(token);
   return sendEmail({
     to, unsubscribeUrl: links.oneClick, subject: `${site.name} est ouvert`,
-    text: `Le programme de 30 jours est ouvert, à ${site.price} € par mois, sans engagement : tu résilies quand tu veux.\n\nPour commencer :\n${url("/#offre")}\n\nTu reçois cet email parce que tu l'as demandé. Pour supprimer ton adresse :\n${links.page}`,
+    text: `Le programme est ouvert : 3 niveaux, 90 séances avec une leçon complète et 4 examens blancs. Il coûte ${site.price} € par mois, sans engagement : tu résilies quand tu veux.\n\nPour commencer :\n${url("/#offre")}\n\nTu reçois cet email parce que tu l'as demandé. Pour supprimer ton adresse :\n${links.page}`,
   });
 }
 
@@ -56,7 +56,7 @@ export const reminderToken = (userId: string) => `${userId}.${sign("reminders-of
 
 export function sendReminder(to: string, userId: string) {
   const off = url(`/api/reminders?token=${reminderToken(userId)}`);
-  return sendEmail({ to, unsubscribeUrl: off, subject: "Ta séance de 15 minutes t'attend", text: `Tu n'as pas encore fait ta séance aujourd'hui. Elle prend 15 minutes :\n${url("/programme")}\n\nPour ne plus recevoir ces rappels, décoche-les ici :\n${url("/compte")}` });
+  return sendEmail({ to, unsubscribeUrl: off, subject: "Ta séance du jour t'attend", text: `Tu n'as pas encore fait ta séance aujourd'hui. Elle prend environ 20 minutes :\n${url("/programme")}\n\nPour ne plus recevoir ces rappels, décoche-les ici :\n${url("/compte")}` });
 }
 
 export const sendAccessEnding = (to: string, accessUntil: Date) =>
