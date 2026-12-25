@@ -1,3 +1,4 @@
+import { lessonBlocks } from "@/components/Lesson";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { questions as quiz } from "@/content/questions";
@@ -116,6 +117,17 @@ describe("validation", () => {
     expect(checkoutSchema.safeParse({ terms: true, profile: { verbs: 9 } }).success).toBe(false);
     expect(answerSchema.safeParse({ runId: "a", questionId: "b", choice: 4, durationMs: 0 }).success).toBe(false);
     expect(examSchema.safeParse({ action: "answer", attemptId: "a" }).success).toBe(false);
+  });
+});
+
+describe("lesson", () => {
+  it("groups examples, lists and traps, and keeps plain lines as paragraphs", () => {
+    expect(lessonBlocks(["# Titre", "Texte = simple.", "> I work. | Je travaille.", "> I worked. | J'ai travaillé.", "! I am agree. | I agree."])).toEqual([
+      { kind: "title", rows: [["Titre"]] },
+      { kind: "text", rows: [["Texte = simple."]] },
+      { kind: "example", rows: [["I work.", "Je travaille."], ["I worked.", "J'ai travaillé."]] },
+      { kind: "trap", rows: [["I am agree.", "I agree."]] },
+    ]);
   });
 });
 

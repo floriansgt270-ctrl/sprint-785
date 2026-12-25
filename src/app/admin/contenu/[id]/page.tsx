@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { Lesson } from "@/components/Lesson";
 import { ADMIN_COOKIE, isValidSession } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { publishModule, saveQuestion, unpublishModule } from "../../actions";
@@ -20,7 +21,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <h1 className="my-4">{mod.title}</h1>
       {etat === "ok" && <p role="status" className="mb-4 rounded-lg bg-tint p-4">Correction enregistrée.</p>}
       {etat === "refus" && <p role="alert" className="mb-4 rounded-lg bg-tint p-4">Correction refusée : il faut des réponses toutes différentes et une explication d&apos;au moins 10 lettres.</p>}
-      {mod.lesson.map((p, i) => <p key={i} className="mb-2">{p}</p>)}
+      <Lesson lines={mod.lesson} />
       <ol className="my-8 grid gap-6">{mod.questions.map((q, i) => {
         const shared = q.stimulus && mod.questions[i - 1]?.stimulusId !== q.stimulusId;
         return (

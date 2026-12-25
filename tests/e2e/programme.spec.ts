@@ -211,6 +211,9 @@ test("a session: the answer stays secret, errors come back, progress survives", 
   await expectAccessible(page);
   await page.getByRole("button", { name: "Commencer les questions" }).click();
   await expectAccessible(page);
+  await page.getByRole("button", { name: "Revoir la leçon" }).click();
+  await page.getByRole("button", { name: "Reprendre les questions" }).click();
+  await expect(page.getByText("1 sur 12")).toBeVisible();
 
   for (const [i, id] of open.ids.entries()) {
     if (i === 3) {

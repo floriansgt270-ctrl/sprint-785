@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { pageHref, sendAnswer } from "@/lib/api";
 import type { AnswerResult, PlayerQuestion } from "@/lib/player-types";
 import { stopSpeaking } from "@/lib/speech";
+import { Lesson } from "../Lesson";
 import { QuestionView } from "./QuestionView";
 
 type Props = { runId: string; title: string; lesson: string[]; questions: PlayerQuestion[]; answered: Record<string, boolean> };
@@ -11,6 +12,7 @@ export function Player({ runId, title, lesson, questions, answered }: Props) {
   const [results, setResults] = useState(answered);
   const [index, setIndex] = useState(() => questions.findIndex((q) => answered[q.id] === undefined));
   const [showLesson, setShowLesson] = useState(lesson.length > 0 && Object.keys(answered).length === 0);
+  const [started, setStarted] = useState(!showLesson);
   const [chosen, setChosen] = useState<number | null>(null);
   const [result, setResult] = useState<AnswerResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -53,12 +55,19 @@ export function Player({ runId, title, lesson, questions, answered }: Props) {
     requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
   }
 
+  function toggleLesson(show: boolean) {
+    stopSpeaking();
+    setStarted(true);
+    setShowLesson(show);
+    window.scrollTo(0, 0);
+  }
+
   if (showLesson) {
     return (
       <article className="sheet">
         <h1 className="!text-3xl">{title}</h1>
-        <div className="my-5 grid gap-3 text-[17px]">{lesson.map((p, i) => <p key={i}>{p}</p>)}</div>
-        <button className="btn" onClick={() => setShowLesson(false)}>Commencer les questions</button>
+        <div className="my-5"><Lesson lines={lesson} /></div>
+        <button className="btn" onClick={() => toggleLesson(false)}>{started ? "Reprendre les questions" : "Commencer les questions"}</button>
       </article>
     );
   }
@@ -95,6 +104,7 @@ export function Player({ runId, title, lesson, questions, answered }: Props) {
         </div>
       )}
       {result && <button className="btn mt-4 w-full sm:w-auto" onClick={next}>{count >= questions.length ? "Voir mon résultat" : "Question suivante"}</button>}
+      {lesson.length > 0 && <p className="mt-4"><button className="link" onClick={() => toggleLesson(true)}>Revoir la leçon</button></p>}
     </article>
   );
 }
