@@ -42,9 +42,12 @@ export function QuestionView({ question: q, chosen, answer, onChoose, sound, hea
           <button key={i} className={`option ${corrected ? (i === answer ? "good" : i === chosen ? "bad" : "") : ""}`}
             aria-pressed={chosen === i} disabled={!onChoose} onClick={() => onChoose?.(i)}>
             <span aria-hidden={showOptions}>{"ABCD"[i]}</span>
-            {showOptions && option}
-            {corrected && i === answer && <em lang="fr" className="ml-auto not-italic">Bonne réponse</em>}
-            {corrected && i === chosen && i !== answer && <em lang="fr" className="ml-auto not-italic">Ta réponse</em>}
+            {showOptions && (
+              <span className="flex flex-1 flex-wrap justify-between gap-x-4">
+                <span>{option}</span>
+                {corrected && (i === answer || i === chosen) && <em lang="fr" className="not-italic">{i === answer ? "Bonne réponse" : "Ta réponse"}</em>}
+              </span>
+            )}
           </button>
         ))}
       </div>

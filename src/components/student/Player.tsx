@@ -37,7 +37,11 @@ export function Player({ runId, title, lesson, questions, answered }: Props) {
     setChosen(reply.choice);
     setResult(reply);
     setResults((r) => ({ ...r, [question.id]: reply.correct }));
-    requestAnimationFrame(() => feedback.current?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => {
+      feedback.current?.focus({ preventScroll: true });
+      // On a phone, the explanation of a long question would stay below the screen.
+      feedback.current?.scrollIntoView({ block: "nearest" });
+    });
   }
 
   function next() {
@@ -86,7 +90,7 @@ export function Player({ runId, title, lesson, questions, answered }: Props) {
       <QuestionView question={question} chosen={chosen} answer={result?.answer} headingRef={heading} onChoose={chosen === null ? choose : undefined} />
       {error && <p role="alert" className="mt-4 font-semibold">{error} {error.startsWith("Ta connexion") && <a className="underline" href={pageHref("connexion")}>Me connecter</a>}</p>}
       {result && (
-        <div ref={feedback} tabIndex={-1} className="mt-5 rounded-lg bg-tint p-4 outline-none" role="status">
+        <div ref={feedback} tabIndex={-1} className="mt-5 scroll-mb-24 rounded-lg bg-tint p-4 outline-none" role="status">
           <b>{result.correct ? "Juste." : "À revoir."}</b> {result.explanation}
         </div>
       )}

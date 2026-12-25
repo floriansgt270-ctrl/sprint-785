@@ -19,5 +19,10 @@ export async function expectAccessible(page: Page) {
 }
 
 export async function expectFits(page: Page) {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth), page.url()).toBeLessThanOrEqual(page.viewportSize()!.width);
+  const width = page.viewportSize()!.width;
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), page.url()).toBeLessThanOrEqual(width);
+  // The body clips what sticks out, so elements are measured too, except inside tables that scroll.
+  expect(await page.evaluate((w) => [...document.querySelectorAll("body *")]
+    .filter((e) => !e.closest(".overflow-x-auto") && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().right > w + 1)
+    .map((e) => `${e.tagName} ${e.textContent?.slice(0, 40)}`), width), page.url()).toEqual([]);
 }

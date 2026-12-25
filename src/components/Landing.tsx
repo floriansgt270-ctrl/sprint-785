@@ -24,11 +24,12 @@ export function Landing({ open }: { open: boolean }) {
       </a>
       <header className="border-b border-line bg-surface px-[max(5vw,16px)] py-2.5">
         <div className="in flex items-center justify-between gap-3">
-          <b className="text-[22px] tracking-[-0.02em]">{site.name}</b>
-          <nav aria-label="Navigation" className="flex items-center gap-6 font-medium">
+          <b className="flex-none text-[22px] tracking-[-0.02em]">{site.name}</b>
+          <nav aria-label="Navigation" className="flex items-center gap-6 whitespace-nowrap font-medium max-[430px]:gap-4">
             <a className="py-2.5 max-[560px]:hidden" href="#methode">Méthode</a>
             <a className="py-2.5 max-[560px]:hidden" href="#offre">Tarif</a>
-            {open && <a className="py-2.5" href={pageHref("connexion")}>Connexion</a>}
+            {/* On the smallest phones, the same link is at the bottom of the page. */}
+            {open && <a className="py-2.5 max-[379px]:hidden" href={pageHref("connexion")}>Connexion</a>}
             <a className="btn !min-h-11 !px-4.5 !py-2" href="#test">Test gratuit</a>
           </nav>
         </div>

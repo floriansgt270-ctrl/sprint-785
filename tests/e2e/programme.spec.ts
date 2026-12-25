@@ -9,7 +9,8 @@ import { expectAccessible, expectFits, sql } from "./helpers";
 test.describe.configure({ mode: "serial" });
 
 const run = Date.now();
-const student = `student-${run}@example.com`;
+// Long on purpose: it must not widen a phone page.
+const student = `student-with-a-very-long-address-${run}@some-university.example.com`;
 let page: Page;
 const errors: string[] = [];
 

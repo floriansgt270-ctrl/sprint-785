@@ -47,7 +47,7 @@ export function Dashboard({ units, exams, stats, dueReviews, doneToday, streak, 
             [String(streak), streak > 1 ? "jours de suite" : "jour de suite"],
             [String(dueReviews), "à revoir"],
             [daysToExam === null ? "–" : daysToExam < 0 ? "Passé" : `J-${daysToExam}`, "avant ton test"],
-          ].map(([value, label]) => <div key={label} className="sheet flex flex-col-reverse"><dt className="text-soft">{label}</dt><dd className="text-3xl font-bold">{value}</dd></div>)}
+          ].map(([value, label]) => <div key={label} className="sheet flex flex-col-reverse justify-end"><dt className="text-soft">{label}</dt><dd className="text-3xl font-bold">{value}</dd></div>)}
         </dl>
         <p className="mt-4 text-soft">
           {examDate ? `Test le ${examDate}. ` : "Pas de date de test. "}
